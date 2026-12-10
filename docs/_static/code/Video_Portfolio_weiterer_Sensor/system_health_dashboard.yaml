@@ -1,0 +1,111 @@
+title: System Health – Dein Haiko Nuding 25b
+
+views:
+  - title: System Health
+    path: system-health
+    icon: mdi:monitor-dashboard
+    type: panel
+
+    cards:
+      - type: vertical-stack
+        cards:
+
+          # Dashboard-Titel
+          - type: markdown
+            content: |
+              # System Health Monitor
+              **Dein Haiko Nuding – 25b**
+
+              Home Assistant – VirtualBox
+
+              Live-Überwachung der Systemressourcen.
+
+          # Automatische Systembewertung
+          - type: markdown
+            content: |
+              {% set cpu = states('sensor.system_monitor_prozessornutzung') | float(none) %}
+              {% set ram = states('sensor.system_monitor_arbeitsspeicherauslastung') | float(none) %}
+              {% set disk = states('sensor.system_monitor_massenspeicher_auslastung_config') | float(none) %}
+
+              {% if cpu is none or ram is none or disk is none %}
+                ## ⚪ Messwerte nicht verfügbar
+                Mindestens ein Sensor ist nicht verfügbar.
+              {% elif cpu >= 85 or ram >= 85 or disk >= 90 %}
+                ## 🔴 Hohe Auslastung
+                Mindestens eine Ressource liegt im roten Bereich.
+              {% elif cpu >= 70 or ram >= 70 or disk >= 75 %}
+                ## 🟡 Erhöhte Auslastung
+                Mindestens eine Ressource liegt im gelben Bereich.
+              {% else %}
+                ## 🟢 Ressourcen im grünen Bereich
+                Alle Ressourcen liegen unter den Warnschwellen.
+              {% endif %}
+
+          # Live-Messinstrumente
+          - type: grid
+            columns: 3
+            square: false
+            cards:
+
+              # CPU
+              - type: gauge
+                name: CPU-Auslastung
+                entity: sensor.system_monitor_prozessornutzung
+                min: 0
+                max: 100
+                needle: true
+                severity:
+                  green: 0
+                  yellow: 70
+                  red: 85
+
+              # RAM
+              - type: gauge
+                name: RAM-Auslastung
+                entity: sensor.system_monitor_arbeitsspeicherauslastung
+                min: 0
+                max: 100
+                needle: true
+                severity:
+                  green: 0
+                  yellow: 70
+                  red: 85
+
+              # Massenspeicher
+              - type: gauge
+                name: Datenträgerauslastung
+                entity: sensor.system_monitor_massenspeicher_auslastung_config
+                min: 0
+                max: 100
+                needle: true
+                severity:
+                  green: 0
+                  yellow: 75
+                  red: 90
+
+          # Zusätzliche Systeminformationen
+          - type: entities
+            title: Systeminformationen
+            show_header_toggle: false
+            entities:
+              - entity: sensor.system_monitor_betriebszeit
+                name: Letzter Systemstart
+                icon: mdi:clock-outline
+
+              - entity: sensor.system_monitor_belegter_massenspeicher_config
+                name: Belegter Massenspeicher
+                icon: mdi:harddisk
+
+          # Historische Messwerte
+          - type: history-graph
+            title: Ressourcenverlauf – letzte 60 Minuten
+            hours_to_show: 1
+            entities:
+              - entity: sensor.system_monitor_prozessornutzung
+                name: CPU
+
+              - entity: sensor.system_monitor_arbeitsspeicherauslastung
+                name: RAM
+
+              - entity: sensor.system_monitor_massenspeicher_auslastung_config
+                name: Datenträger

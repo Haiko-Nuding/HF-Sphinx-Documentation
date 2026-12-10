@@ -277,7 +277,7 @@ Nach der Warnung wird ein Wert von 60 % simuliert. Dieser liegt unter
 65 %. Der Alarmstatus wechselt auf NORMAL und die grüne Entwarnung
 erscheint. Die Simulation kann anschliessend über Live-Modus beendet werden.
 
-.. figure:: ../../../_static/img/sem4/iot//Video_Portfolio_Beispiel_in_Node_Red/04_dashboard_test_entwarnung.png
+.. figure:: ../../../_static/img/sem4/iot/Video_Portfolio_Beispiel_in_Node_Red/04_dashboard_test_entwarnung.png
    :alt: Grüne Entwarnung bei simulierten 60 Prozent Luftfeuchtigkeit.
    :width: 100%
 
