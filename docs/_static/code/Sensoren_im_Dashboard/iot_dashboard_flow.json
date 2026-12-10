@@ -1,0 +1,1152 @@
+[
+    {
+        "id": "a6a60d6d63c64122",
+        "type": "tab",
+        "label": "IoT Dashboard",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "0506aa5a65cc960b",
+        "type": "mqtt-broker",
+        "name": "Mosquitto HA",
+        "broker": "core-mosquitto",
+        "port": 1883,
+        "clientid": "nodered-haiko",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": 4,
+        "keepalive": 60,
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "1a66863a950490d3",
+        "type": "ui-base",
+        "name": "IoT Dashboard – Dein Haiko Nuding 25b",
+        "path": "/dashboard",
+        "appIcon": "",
+        "includeClientData": true,
+        "acceptsClientConfig": [
+            "ui-notification",
+            "ui-control"
+        ],
+        "showPathInSidebar": false,
+        "headerContent": "dashpage",
+        "navigationStyle": "default",
+        "titleBarStyle": "default",
+        "showReconnectNotification": true,
+        "notificationDisplayTime": 1,
+        "showDisconnectNotification": true,
+        "allowInstall": false
+    },
+    {
+        "id": "e0b4dd2ed7cd0269",
+        "type": "ui-theme",
+        "name": "Standardthema",
+        "colors": {
+            "surface": "#fcfcfd",
+            "primary": "#0d74ce",
+            "bgPage": "#f9f9fb",
+            "groupBg": "#ffffff",
+            "groupOutline": "#d9d9e0"
+        },
+        "sizes": {
+            "density": "default",
+            "pagePadding": "12px",
+            "groupGap": "12px",
+            "groupBorderRadius": "4px",
+            "widgetGap": "12px"
+        }
+    },
+    {
+        "id": "536ce80caadda8cf",
+        "type": "ui-page",
+        "name": "Übersicht",
+        "ui": "1a66863a950490d3",
+        "path": "/uebersicht",
+        "icon": "home",
+        "layout": "grid",
+        "theme": "e0b4dd2ed7cd0269",
+        "breakpoints": [
+            {
+                "name": "Default",
+                "px": "0",
+                "cols": "3"
+            },
+            {
+                "name": "Tablet",
+                "px": "576",
+                "cols": "6"
+            },
+            {
+                "name": "Small Desktop",
+                "px": "768",
+                "cols": "9"
+            },
+            {
+                "name": "Desktop",
+                "px": "1024",
+                "cols": "12"
+            }
+        ],
+        "tabs": [],
+        "untabbedGroups": "tabs",
+        "order": 1,
+        "className": "",
+        "visible": "true",
+        "disabled": "false"
+    },
+    {
+        "id": "a7367bd8e982da95",
+        "type": "ui-group",
+        "name": "Raumklima",
+        "page": "536ce80caadda8cf",
+        "width": 6,
+        "height": 1,
+        "order": 4,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "ca5779b98f31c198",
+        "type": "ui-group",
+        "name": "Weitere Sensoren",
+        "page": "536ce80caadda8cf",
+        "width": 6,
+        "height": 1,
+        "order": 3,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "c48d051ac90afbbf",
+        "type": "ui-group",
+        "name": "Systeminformationen",
+        "page": "536ce80caadda8cf",
+        "width": 6,
+        "height": 1,
+        "order": 2,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "82b72ce67c105a0f",
+        "type": "ui-group",
+        "name": "LED-Steuerung",
+        "page": "536ce80caadda8cf",
+        "width": 6,
+        "height": 1,
+        "order": 1,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "647f9ec0f2bc3df8",
+        "type": "mqtt in",
+        "z": "a6a60d6d63c64122",
+        "name": "Temperatur MQTT",
+        "topic": "haiko/sensor/sensor_dht_temperature/state",
+        "qos": "0",
+        "datatype": "auto-detect",
+        "broker": "0506aa5a65cc960b",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 230,
+        "y": 380,
+        "wires": [
+            [
+                "446c3230f3efb18d",
+                "130e56321e3779ca"
+            ]
+        ]
+    },
+    {
+        "id": "446c3230f3efb18d",
+        "type": "debug",
+        "z": "a6a60d6d63c64122",
+        "name": "Temperatur Debug",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 510,
+        "y": 340,
+        "wires": []
+    },
+    {
+        "id": "130e56321e3779ca",
+        "type": "ui-gauge",
+        "z": "a6a60d6d63c64122",
+        "name": "Temperatur Gauge",
+        "group": "a7367bd8e982da95",
+        "order": 1,
+        "value": "payload",
+        "valueType": "msg",
+        "width": 3,
+        "height": 3,
+        "gtype": "gauge-half",
+        "gstyle": "needle",
+        "title": "Raumtemperatur",
+        "alwaysShowTitle": false,
+        "floatingTitlePosition": "top-left",
+        "units": "°C",
+        "icon": "",
+        "prefix": "",
+        "suffix": "",
+        "segments": [
+            {
+                "from": "0",
+                "color": "#5cd65c",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "25",
+                "color": "#ffc800",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "30",
+                "color": "#ea5353",
+                "text": "",
+                "textType": "label"
+            }
+        ],
+        "min": 0,
+        "max": "50",
+        "sizeThickness": 16,
+        "sizeGap": 4,
+        "sizeKeyThickness": 8,
+        "styleRounded": true,
+        "styleGlow": false,
+        "className": "",
+        "x": 510,
+        "y": 400,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "efc6acf39fc53660",
+        "type": "mqtt in",
+        "z": "a6a60d6d63c64122",
+        "name": "Luftfeuchtigkeit MQTT",
+        "topic": "haiko/sensor/sensor_dht_humidity/state",
+        "qos": "0",
+        "datatype": "auto-detect",
+        "broker": "0506aa5a65cc960b",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 240,
+        "y": 460,
+        "wires": [
+            [
+                "3297fda7ab16d183"
+            ]
+        ]
+    },
+    {
+        "id": "3297fda7ab16d183",
+        "type": "ui-gauge",
+        "z": "a6a60d6d63c64122",
+        "name": "Luftfeuchtigkeit Gauge",
+        "group": "a7367bd8e982da95",
+        "order": 2,
+        "value": "payload",
+        "valueType": "msg",
+        "width": 3,
+        "height": 3,
+        "gtype": "gauge-half",
+        "gstyle": "needle",
+        "title": "Luftfeuchtigkeit",
+        "alwaysShowTitle": false,
+        "floatingTitlePosition": "top-left",
+        "units": "%",
+        "icon": "",
+        "prefix": "",
+        "suffix": "",
+        "segments": [
+            {
+                "from": "0",
+                "color": "#ffc800",
+                "text": "Zu trocken",
+                "textType": "str"
+            },
+            {
+                "from": "40",
+                "color": "#00ff2a",
+                "text": "Angenehm",
+                "textType": "str"
+            },
+            {
+                "from": "60",
+                "color": "#f2991c",
+                "text": "Erhöt",
+                "textType": "str"
+            },
+            {
+                "from": "70",
+                "color": "#fa0000",
+                "text": "Sehr feucht",
+                "textType": "str"
+            }
+        ],
+        "min": 0,
+        "max": "100",
+        "sizeThickness": 16,
+        "sizeGap": 4,
+        "sizeKeyThickness": 8,
+        "styleRounded": true,
+        "styleGlow": false,
+        "className": "",
+        "x": 500,
+        "y": 460,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "920945846b46aa4c",
+        "type": "mqtt in",
+        "z": "a6a60d6d63c64122",
+        "name": "Analog Sensor MQTT",
+        "topic": "haiko/sensor/analog_sensor/state",
+        "qos": "0",
+        "datatype": "auto-detect",
+        "broker": "0506aa5a65cc960b",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 240,
+        "y": 540,
+        "wires": [
+            [
+                "dab4c395f17d6c92"
+            ]
+        ]
+    },
+    {
+        "id": "dab4c395f17d6c92",
+        "type": "ui-gauge",
+        "z": "a6a60d6d63c64122",
+        "name": "Analog Sensor Gauge",
+        "group": "ca5779b98f31c198",
+        "order": 1,
+        "value": "payload",
+        "valueType": "msg",
+        "width": 3,
+        "height": 3,
+        "gtype": "gauge-half",
+        "gstyle": "needle",
+        "title": "Analog Sensor",
+        "alwaysShowTitle": false,
+        "floatingTitlePosition": "top-left",
+        "units": "V",
+        "icon": "",
+        "prefix": "",
+        "suffix": "",
+        "segments": [
+            {
+                "from": "0",
+                "color": "#006eff",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "1.1",
+                "color": "#006eff",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "2.2",
+                "color": "#006eff",
+                "text": "",
+                "textType": "label"
+            }
+        ],
+        "min": 0,
+        "max": "3.3",
+        "sizeThickness": 16,
+        "sizeGap": 4,
+        "sizeKeyThickness": 8,
+        "styleRounded": true,
+        "styleGlow": false,
+        "className": "",
+        "x": 500,
+        "y": 540,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "ebb14a46cd25304a",
+        "type": "mqtt in",
+        "z": "a6a60d6d63c64122",
+        "name": "LDR MQTT",
+        "topic": "haiko/sensor/ldr/state",
+        "qos": "0",
+        "datatype": "auto-detect",
+        "broker": "0506aa5a65cc960b",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 210,
+        "y": 620,
+        "wires": [
+            [
+                "b3cbed7cd20deccc"
+            ]
+        ]
+    },
+    {
+        "id": "b3cbed7cd20deccc",
+        "type": "ui-gauge",
+        "z": "a6a60d6d63c64122",
+        "name": "LDR Gauge",
+        "group": "ca5779b98f31c198",
+        "order": 2,
+        "value": "payload",
+        "valueType": "msg",
+        "width": 3,
+        "height": 3,
+        "gtype": "gauge-half",
+        "gstyle": "needle",
+        "title": "Lichtsensor (LDR)",
+        "alwaysShowTitle": false,
+        "floatingTitlePosition": "top-left",
+        "units": "V",
+        "icon": "",
+        "prefix": "",
+        "suffix": "",
+        "segments": [
+            {
+                "from": "0",
+                "color": "#006eff",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "1.1",
+                "color": "#006eff",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "2.2",
+                "color": "#006eff",
+                "text": "",
+                "textType": "label"
+            }
+        ],
+        "min": 0,
+        "max": "3.3",
+        "sizeThickness": 16,
+        "sizeGap": 4,
+        "sizeKeyThickness": 8,
+        "styleRounded": true,
+        "styleGlow": false,
+        "className": "",
+        "x": 490,
+        "y": 620,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "fc02af5d5befeb60",
+        "type": "mqtt in",
+        "z": "a6a60d6d63c64122",
+        "name": "NTC MQTT",
+        "topic": "haiko/sensor/ntc/state",
+        "qos": "0",
+        "datatype": "auto-detect",
+        "broker": "0506aa5a65cc960b",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 210,
+        "y": 680,
+        "wires": [
+            [
+                "e02fafe7bdbae3ef"
+            ]
+        ]
+    },
+    {
+        "id": "e02fafe7bdbae3ef",
+        "type": "ui-gauge",
+        "z": "a6a60d6d63c64122",
+        "name": "NTC Gauge",
+        "group": "ca5779b98f31c198",
+        "order": 3,
+        "value": "payload",
+        "valueType": "msg",
+        "width": 3,
+        "height": 3,
+        "gtype": "gauge-half",
+        "gstyle": "needle",
+        "title": "NTC Sensorspannung",
+        "alwaysShowTitle": false,
+        "floatingTitlePosition": "top-left",
+        "units": "V",
+        "icon": "",
+        "prefix": "",
+        "suffix": "",
+        "segments": [
+            {
+                "from": "0",
+                "color": "#006eff",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "1.1",
+                "color": "#006eff",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "2.2",
+                "color": "#006eff",
+                "text": "",
+                "textType": "label"
+            }
+        ],
+        "min": 0,
+        "max": "3.3",
+        "sizeThickness": 16,
+        "sizeGap": 4,
+        "sizeKeyThickness": 8,
+        "styleRounded": true,
+        "styleGlow": false,
+        "className": "",
+        "x": 490,
+        "y": 680,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "294f25f4c3697926",
+        "type": "mqtt in",
+        "z": "a6a60d6d63c64122",
+        "name": "Voltage MQTT",
+        "topic": "haiko/sensor/voltage/state",
+        "qos": "0",
+        "datatype": "auto-detect",
+        "broker": "0506aa5a65cc960b",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 210,
+        "y": 740,
+        "wires": [
+            [
+                "90dda66a256edd33"
+            ]
+        ]
+    },
+    {
+        "id": "90dda66a256edd33",
+        "type": "ui-gauge",
+        "z": "a6a60d6d63c64122",
+        "name": "Voltage Gauge",
+        "group": "ca5779b98f31c198",
+        "order": 4,
+        "value": "payload",
+        "valueType": "msg",
+        "width": 3,
+        "height": 3,
+        "gtype": "gauge-half",
+        "gstyle": "needle",
+        "title": "Spannung (Voltage)",
+        "alwaysShowTitle": false,
+        "floatingTitlePosition": "top-left",
+        "units": "V",
+        "icon": "",
+        "prefix": "",
+        "suffix": "",
+        "segments": [
+            {
+                "from": "0",
+                "color": "#006eff",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "1.1",
+                "color": "#006eff",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "2.2",
+                "color": "#006eff",
+                "text": "",
+                "textType": "label"
+            }
+        ],
+        "min": 0,
+        "max": "3.3",
+        "sizeThickness": 16,
+        "sizeGap": 4,
+        "sizeKeyThickness": 8,
+        "styleRounded": true,
+        "styleGlow": false,
+        "className": "",
+        "x": 520,
+        "y": 740,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "3f1cebe328cf68cf",
+        "type": "mqtt in",
+        "z": "a6a60d6d63c64122",
+        "name": "WLAN Signal MQTT",
+        "topic": "haiko/sensor/wifi_signal_dbm/state",
+        "qos": "0",
+        "datatype": "auto-detect",
+        "broker": "0506aa5a65cc960b",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 230,
+        "y": 800,
+        "wires": [
+            [
+                "4a6b337376a12db3"
+            ]
+        ]
+    },
+    {
+        "id": "4a6b337376a12db3",
+        "type": "ui-gauge",
+        "z": "a6a60d6d63c64122",
+        "name": "WLAN Signal Gauge",
+        "group": "c48d051ac90afbbf",
+        "order": 2,
+        "value": "payload",
+        "valueType": "msg",
+        "width": 3,
+        "height": 3,
+        "gtype": "gauge-half",
+        "gstyle": "needle",
+        "title": "WLAN-Signalstärke",
+        "alwaysShowTitle": false,
+        "floatingTitlePosition": "top-left",
+        "units": "dBm",
+        "icon": "wifi",
+        "prefix": "",
+        "suffix": "",
+        "segments": [
+            {
+                "from": "-100",
+                "color": "#ff0000",
+                "text": "Rot",
+                "textType": "str"
+            },
+            {
+                "from": "-80",
+                "color": "#ffff00",
+                "text": "Gelb",
+                "textType": "str"
+            },
+            {
+                "from": "-67",
+                "color": "#00ff00",
+                "text": "Grün",
+                "textType": "str"
+            }
+        ],
+        "min": "-100",
+        "max": "-30",
+        "sizeThickness": 16,
+        "sizeGap": 4,
+        "sizeKeyThickness": 8,
+        "styleRounded": true,
+        "styleGlow": false,
+        "className": "",
+        "x": 540,
+        "y": 800,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "9080affe467c6e02",
+        "type": "mqtt in",
+        "z": "a6a60d6d63c64122",
+        "name": "WLAN Qualität MQTT",
+        "topic": "haiko/sensor/wifi_signal_percent/state",
+        "qos": "0",
+        "datatype": "auto-detect",
+        "broker": "0506aa5a65cc960b",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 240,
+        "y": 860,
+        "wires": [
+            [
+                "4d756f403e5f91b1"
+            ]
+        ]
+    },
+    {
+        "id": "4d756f403e5f91b1",
+        "type": "ui-gauge",
+        "z": "a6a60d6d63c64122",
+        "name": "WLAN Qualität Gauge",
+        "group": "c48d051ac90afbbf",
+        "order": 3,
+        "value": "payload",
+        "valueType": "msg",
+        "width": 3,
+        "height": 3,
+        "gtype": "gauge-half",
+        "gstyle": "needle",
+        "title": "WLAN-Signalqualität",
+        "alwaysShowTitle": false,
+        "floatingTitlePosition": "top-left",
+        "units": "%",
+        "icon": "wifi",
+        "prefix": "",
+        "suffix": "",
+        "segments": [
+            {
+                "from": "0",
+                "color": "#ff0000",
+                "text": "Rot",
+                "textType": "str"
+            },
+            {
+                "from": "40",
+                "color": "#ffff00",
+                "text": "Gelb",
+                "textType": "str"
+            },
+            {
+                "from": "70",
+                "color": "#00ff00",
+                "text": "Grün",
+                "textType": "str"
+            }
+        ],
+        "min": "0",
+        "max": "100",
+        "sizeThickness": 16,
+        "sizeGap": 4,
+        "sizeKeyThickness": 8,
+        "styleRounded": true,
+        "styleGlow": false,
+        "className": "",
+        "x": 540,
+        "y": 860,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "d5a503a714d88701",
+        "type": "mqtt in",
+        "z": "a6a60d6d63c64122",
+        "name": "Uptime MQTT",
+        "topic": "haiko/sensor/uptime_sensor/state",
+        "qos": "0",
+        "datatype": "auto-detect",
+        "broker": "0506aa5a65cc960b",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 210,
+        "y": 920,
+        "wires": [
+            [
+                "9f1851f77660b62b"
+            ]
+        ]
+    },
+    {
+        "id": "9f1851f77660b62b",
+        "type": "ui-text",
+        "z": "a6a60d6d63c64122",
+        "group": "c48d051ac90afbbf",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "name": "Uptime Text",
+        "label": "Betriebszeit (Sekunden)",
+        "format": "{{msg.payload}}",
+        "layout": "row-right",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 450,
+        "y": 920,
+        "wires": []
+    },
+    {
+        "id": "80bac677638c0d7f",
+        "type": "mqtt in",
+        "z": "a6a60d6d63c64122",
+        "name": "LED1 Status MQTT",
+        "topic": "haiko/switch/led1/state",
+        "qos": "0",
+        "datatype": "auto-detect",
+        "broker": "0506aa5a65cc960b",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 230,
+        "y": 980,
+        "wires": [
+            [
+                "8cbef14df18a5771"
+            ]
+        ]
+    },
+    {
+        "id": "8cbef14df18a5771",
+        "type": "ui-switch",
+        "z": "a6a60d6d63c64122",
+        "name": "LED1 Schalter",
+        "label": "LED1 – Rot",
+        "group": "82b72ce67c105a0f",
+        "order": 1,
+        "width": "3",
+        "height": "1",
+        "passthru": false,
+        "decouple": true,
+        "topic": "topic",
+        "topicType": "msg",
+        "style": "",
+        "className": "",
+        "layout": "row-spread",
+        "clickableArea": "switch",
+        "onvalue": "ON",
+        "onvalueType": "str",
+        "onicon": "",
+        "oncolor": "",
+        "offvalue": "OFF",
+        "offvalueType": "str",
+        "officon": "",
+        "offcolor": "",
+        "x": 460,
+        "y": 980,
+        "wires": [
+            [
+                "2c64bf88cc90c66f"
+            ]
+        ]
+    },
+    {
+        "id": "2c64bf88cc90c66f",
+        "type": "mqtt out",
+        "z": "a6a60d6d63c64122",
+        "name": "LED1 Befehl MQTT",
+        "topic": "haiko/switch/led1/command",
+        "qos": "0",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "0506aa5a65cc960b",
+        "x": 690,
+        "y": 980,
+        "wires": []
+    },
+    {
+        "id": "50012942cd5798ee",
+        "type": "mqtt in",
+        "z": "a6a60d6d63c64122",
+        "name": "LED2 Status MQTT",
+        "topic": "haiko/switch/led2/state",
+        "qos": "0",
+        "datatype": "auto-detect",
+        "broker": "0506aa5a65cc960b",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 230,
+        "y": 1040,
+        "wires": [
+            [
+                "0410a63f2580f501"
+            ]
+        ]
+    },
+    {
+        "id": "0410a63f2580f501",
+        "type": "ui-switch",
+        "z": "a6a60d6d63c64122",
+        "name": "LED2 Schalter",
+        "label": "LED2 – Grün",
+        "group": "82b72ce67c105a0f",
+        "order": 2,
+        "width": "3",
+        "height": "1",
+        "passthru": false,
+        "decouple": true,
+        "topic": "topic",
+        "topicType": "msg",
+        "style": "",
+        "className": "",
+        "layout": "row-spread",
+        "clickableArea": "switch",
+        "onvalue": "ON",
+        "onvalueType": "str",
+        "onicon": "",
+        "oncolor": "",
+        "offvalue": "OFF",
+        "offvalueType": "str",
+        "officon": "",
+        "offcolor": "",
+        "x": 460,
+        "y": 1040,
+        "wires": [
+            [
+                "c1c6b8163afe4397"
+            ]
+        ]
+    },
+    {
+        "id": "c1c6b8163afe4397",
+        "type": "mqtt out",
+        "z": "a6a60d6d63c64122",
+        "name": "LED2 Befehl MQTT",
+        "topic": "haiko/switch/led2/command",
+        "qos": "0",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "0506aa5a65cc960b",
+        "x": 690,
+        "y": 1040,
+        "wires": []
+    },
+    {
+        "id": "2ce1d81dbb78bae7",
+        "type": "mqtt out",
+        "z": "a6a60d6d63c64122",
+        "name": "LED3 Befehl MQTT",
+        "topic": "haiko/switch/led3/command",
+        "qos": "0",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "0506aa5a65cc960b",
+        "x": 690,
+        "y": 1100,
+        "wires": []
+    },
+    {
+        "id": "4cba71a27d69247f",
+        "type": "ui-switch",
+        "z": "a6a60d6d63c64122",
+        "name": "LED3 Schalter",
+        "label": "LED3 – Blau",
+        "group": "82b72ce67c105a0f",
+        "order": 3,
+        "width": "3",
+        "height": "1",
+        "passthru": false,
+        "decouple": true,
+        "topic": "topic",
+        "topicType": "msg",
+        "style": "",
+        "className": "",
+        "layout": "row-spread",
+        "clickableArea": "switch",
+        "onvalue": "ON",
+        "onvalueType": "str",
+        "onicon": "",
+        "oncolor": "",
+        "offvalue": "OFF",
+        "offvalueType": "str",
+        "officon": "",
+        "offcolor": "",
+        "x": 460,
+        "y": 1100,
+        "wires": [
+            [
+                "2ce1d81dbb78bae7"
+            ]
+        ]
+    },
+    {
+        "id": "19d99527282142eb",
+        "type": "mqtt in",
+        "z": "a6a60d6d63c64122",
+        "name": "LED3 Status MQTT",
+        "topic": "haiko/switch/led3/state",
+        "qos": "0",
+        "datatype": "auto-detect",
+        "broker": "0506aa5a65cc960b",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 230,
+        "y": 1100,
+        "wires": [
+            [
+                "4cba71a27d69247f"
+            ]
+        ]
+    },
+    {
+        "id": "d52bc461c9e402ec",
+        "type": "mqtt out",
+        "z": "a6a60d6d63c64122",
+        "name": "LED4 Befehl MQTT",
+        "topic": "haiko/switch/led4/command",
+        "qos": "0",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "0506aa5a65cc960b",
+        "x": 690,
+        "y": 1140,
+        "wires": []
+    },
+    {
+        "id": "384b682d9c8cc092",
+        "type": "ui-switch",
+        "z": "a6a60d6d63c64122",
+        "name": "LED4 Schalter",
+        "label": "LED4 – Orange",
+        "group": "82b72ce67c105a0f",
+        "order": 4,
+        "width": "3",
+        "height": "1",
+        "passthru": false,
+        "decouple": true,
+        "topic": "topic",
+        "topicType": "msg",
+        "style": "",
+        "className": "",
+        "layout": "row-spread",
+        "clickableArea": "switch",
+        "onvalue": "ON",
+        "onvalueType": "str",
+        "onicon": "",
+        "oncolor": "",
+        "offvalue": "OFF",
+        "offvalueType": "str",
+        "officon": "",
+        "offcolor": "",
+        "x": 460,
+        "y": 1140,
+        "wires": [
+            [
+                "d52bc461c9e402ec"
+            ]
+        ]
+    },
+    {
+        "id": "0d5fbac5e4084d02",
+        "type": "mqtt in",
+        "z": "a6a60d6d63c64122",
+        "name": "LED4 Status MQTT",
+        "topic": "haiko/switch/led4/state",
+        "qos": "0",
+        "datatype": "auto-detect",
+        "broker": "0506aa5a65cc960b",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 230,
+        "y": 1140,
+        "wires": [
+            [
+                "384b682d9c8cc092"
+            ]
+        ]
+    },
+    {
+        "id": "94f24f54a86b4739",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-contrib-home-assistant-websocket": "0.82.0",
+            "@flowfuse/node-red-dashboard": "1.39.0"
+        }
+    }
+]
