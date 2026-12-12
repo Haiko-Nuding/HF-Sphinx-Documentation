@@ -4,8 +4,8 @@ Realisierungsbericht – Smart Window
 :Autor: Haiko Nuding
 :Modul: IoT – Semester 04
 :Datum: 12.12.2026
-:Version: 0.4.1
-:Status: USB-Erkennung und lokales Docker-Deployment bestätigt; Firmware-Inbetriebnahme offen
+:Version: 0.4.2
+:Status: Docker-Deployment, Home-Assistant-Ersteinrichtung und ESPHome-Konfiguration bestätigt; Firmwareinstallation offen
 
 Ausgangslage
 ------------
@@ -24,7 +24,8 @@ eine neue Bestätigung liegt diesem Zwischenstand nicht zugrunde.
 
 Dieser Zwischenstand umfasst den Wareneingang, die ergänzende
 Materialbeschaffung, die USB-Inbetriebnahme des FireBeetle und das
-lokale Docker-Deployment. Sensorschaltungen wurden noch nicht aufgebaut
+lokale Docker-Deployment, die Home-Assistant-Ersteinrichtung sowie die
+validierte ESPHome-Grundkonfiguration. Sensorschaltungen wurden noch nicht aufgebaut
 oder getestet. Die spätere Migration auf einen Ubuntu Server und die
 Integration in TofuBox sind nicht Teil dieser Realisierungsabgabe.
 
@@ -47,7 +48,7 @@ Die tatsächlichen Aufwände werden erst bei der Durchführung erfasst.
      - Fotos vollständig; Detailprüfungen offen
    * - 12.–13.12.2026
      - AP02–AP04: Arbeitsumgebung, Schaltplan, erster Fensterkontakt
-     - AP02.1: Zubehör erfasst; AP02.2: USB-Erkennung und Docker-Weboberflächen bestätigt; AP03–AP04 geplant
+     - AP02.1: Zubehör erfasst; AP02.2: Docker-Deployment und USB-Erkennung bestätigt; AP02.3: Home Assistant eingerichtet; AP02.4: YAML validiert, Firmwareinstallation offen; AP03–AP04 geplant
    * - 13.–14.12.2026
      - AP05–AP06: Zweiter Fensterkontakt, SHT31, ESPHome
      - Geplant
@@ -460,9 +461,10 @@ Die Migration auf Ubuntu Server ist nicht Gegenstand dieser Realisierung.
 
 Die Laufzeitdaten liegen unter ``data/`` und sind gemäss der vorgesehenen
 Git-Konfiguration von der Versionsverwaltung ausgeschlossen. Die
-versionierten Verzeichnisse ``esphome/`` und ``homeassistant/`` werden
-später mit den projektrelevanten Konfigurationen befüllt; sie sind nicht
-automatisch mit den Laufzeitverzeichnissen synchronisiert. Die lokale
+versionierten Verzeichnisse ``esphome/`` und ``homeassistant/`` dienen
+als Quelle für projektrelevante Konfigurationen; sie sind nicht
+automatisch mit den Laufzeitverzeichnissen synchronisiert. Die erste
+ESPHome-Konfiguration ist bereits erstellt und validiert. Die lokale
 Datei ``.env`` wird nicht versioniert, die Vorlage ``.env.example``
 enthielt beim ersten Deployment die Zeitzone ``Europe/Zurich`` und
 die beiden Image-Tags ``stable``. Die tatsächlich installierten Versionen
@@ -581,11 +583,189 @@ Die installierten Versionen wurden direkt in den Containern ermittelt.
 Diese Vorprüfung ist noch kein Nachweis der Sensor- und
 Automationsfunktionen gemäss A01–A10.
 
+Home-Assistant-Ersteinrichtung (AP02.3)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Am 12.12.2026 habe ich die lokale Home-Assistant-Instanz eingerichtet.
+Die erfolgreiche Anmeldung und das erreichbare Dashboard sind durch
+meinen Screenshot bestätigt. Die Instanz trägt den Namen ``TofuHome``;
+das IoT-Projekt und das technische Repository heissen weiterhin
+``smart-window``. Die spätere TofuBox-Integration bleibt ausserhalb
+der aktuellen Realisierung.
+
+.. figure:: ../../../_static/img/sem4/iot/Smart_Window/03_arbeitsumgebung/homeassistant_dashboard_eingerichtet.png
+   :alt: Home-Assistant-Dashboard nach erfolgreicher Anmeldung
+   :width: 90%
+   :align: center
+
+   Erreichbares Dashboard nach der Ersteinrichtung.
+
+Die Oberfläche ist auf Englisch eingestellt. Als regionale Einstellungen
+sind die Schweiz, CHF, metrische Einheiten (Celsius) und mitteleuropäische
+Zeit sichtbar. Die Compose-Zeitzone lautet ``Europe/Zurich``. Die genaue
+IANA-Zeitzone in Home Assistant wurde nicht separat per API geprüft.
+Die Zeiteinstellungen sind für die spätere Abendautomatisierung relevant.
+
+.. figure:: ../../../_static/img/sem4/iot/Smart_Window/03_arbeitsumgebung/homeassistant_region.png
+   :alt: Regionale Einstellungen mit mitteleuropäischer Zeit, metrischen Einheiten und CHF
+   :width: 60%
+   :align: center
+
+   Ausschnitt der regionalen Systemeinstellungen ohne Standortkarte.
+
+ESPHome-Grundkonfiguration (AP02.4)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Ich entwickle die erste Firmware im technischen Git-Repository. Zunächst
+konfiguriere ich nur den Mikrocontroller, das Logging, WLAN und die
+Schnittstellen für Home Assistant und spätere Firmwareupdates. Sensoren
+werden erst nach der erfolgreichen Grundinbetriebnahme integriert.
+
+.. code-block:: yaml
+   :caption: esphome/smart-window.yaml – validierte Grundkonfiguration
+
+   esphome:
+     name: smart-window
+     friendly_name: Smart Window
+
+   esp32:
+     variant: ESP32
+     framework:
+       type: esp-idf
+
+   logger:
+     level: DEBUG
+
+   api:
+     encryption:
+       key: !secret api_encryption_key
+
+   ota:
+     - platform: esphome
+       encryption:
+
+   wifi:
+     ssid: !secret wifi_ssid
+     password: !secret wifi_password
+
+Der FireBeetle verwendet die klassische ESP32-Variante. Die Validierung
+bestätigt das ESP-IDF-Framework und löst die vorgesehenen Standardwerte
+auf. Die Native API ist für verschlüsselte Kommunikation konfiguriert;
+die OTA-Konfiguration verwendet gemäss Validierung denselben Schlüssel.
+Die tatsächliche Kommunikation und die Updatefunktion sind noch nicht
+getestet.
+
+Zugangsdaten und Konfigurationsbereitstellung
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Die Vorlage ``esphome/secrets.example.yaml`` enthält ausschliesslich
+Platzhalter für WLAN-SSID, WLAN-Passwort und API-Schlüssel. Die reale
+Datei ``esphome/secrets.yaml`` enthält die lokal hinterlegten Werte.
+Den 256-Bit-API-Schlüssel erzeuge ich lokal mit einem kryptografischen
+Zufallszahlengenerator und speichere ihn Base64-kodiert. Reale Secrets
+werden weder in diesem Bericht noch in Git veröffentlicht. Die
+``.gitignore`` ist dafür vorgesehen; die abschliessende Prüfung des
+Git-Ausschlusses ist noch nicht durch eine Befehlsausgabe bestätigt.
+
+.. code-block:: yaml
+   :caption: esphome/secrets.example.yaml – Vorlage ohne Zugangsdaten
+
+   wifi_ssid: "YOUR_WIFI_SSID"
+   wifi_password: "YOUR_WIFI_PASSWORD"
+   api_encryption_key: "YOUR_BASE64_ENCRYPTION_KEY"
+
+Das Quellverzeichnis ``esphome/`` ist die massgebende Konfigurationsquelle.
+Der Bind Mount ``./data/esphome:/config`` stellt dem Container dagegen
+sein separates Laufzeitverzeichnis bereit. Ich kopiere die Konfiguration
+und die zugehörigen lokalen Secrets dorthin. Dadurch bleiben generierte
+Build-Dateien und Laufzeitmetadaten von den versionierten Quelldateien
+getrennt. Nach Änderungen muss die Konfiguration erneut bereitgestellt
+werden; Änderungen ausschliesslich im Device Builder würden nicht
+automatisch ins Git-Repository zurückfliessen.
+
+.. code-block:: powershell
+   :caption: Bereitstellung und Validierung aus dem Projektverzeichnis
+
+   Copy-Item esphome/smart-window.yaml data/esphome/smart-window.yaml
+   Copy-Item esphome/secrets.yaml data/esphome/secrets.yaml
+   docker compose exec esphome esphome config /config/smart-window.yaml
+
+Validierung und Prüfergebnis
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Die Konfiguration wurde am 12.12.2026 mit ESPHome 2026.11.3 erfolgreich
+validiert. Der folgende Auszug enthält nur die relevanten, nicht
+sensiblen Zeilen der tatsächlichen PowerShell-Ausgabe.
+
+.. code-block:: text
+   :caption: Erfolgreiche ESPHome-Konfigurationsprüfung (Auszug)
+
+   INFO ESPHome 2026.11.3
+   INFO Reading configuration /config/smart-window.yaml...
+   INFO Configuration is valid!
+
+.. list-table:: Aufgelöste Konfigurationswerte
+   :header-rows: 1
+   :widths: 42 58
+
+   * - Eigenschaft
+     - Wert laut Validierung
+   * - ESP32 / Framework
+     - ESP32, ESP-IDF 5.5.6
+   * - Flash-Grösse / CPU-Frequenz
+     - 4 MB / 240 MHz (konfigurierte Werte, keine Hardwaremessung)
+   * - Logger
+     - DEBUG, 115200 Baud
+   * - Native API
+     - TCP 6053, Verschlüsselung konfiguriert
+   * - OTA
+     - TCP 3232, Version 2, Verschlüsselung konfiguriert
+   * - WLAN
+     - Mindestens WPA2; Zugangsdaten über Secrets
+
+.. figure:: ../../../_static/img/sem4/iot/Smart_Window/04_esphome/smart_window_konfiguration_offline.png
+   :alt: Smart Window im ESPHome Device Builder mit Status Offline
+   :width: 90%
+   :align: center
+
+   Die Konfigurationsdatei wird im Device Builder erkannt. Der Status
+   Offline ist vor der ersten Firmwareinstallation erwartungsgemäss.
+
+.. list-table:: Vorprüfung der Firmwarekonfiguration
+   :header-rows: 1
+   :widths: 37 43 20
+
+   * - Prüfschritt
+     - Ist-Ergebnis
+     - Status
+   * - Lokale Secrets eingerichtet
+     - Vom Projektverantwortlichen bestätigt; Werte nicht veröffentlicht.
+     - Bestätigt
+   * - Konfiguration bereitgestellt
+     - Kopierbefehle erfolgreich ausgeführt.
+     - Bestätigt
+   * - YAML validiert
+     - Configuration is valid!
+     - Bestätigt
+   * - Device Builder
+     - Smart Window sichtbar, Offline.
+     - Bestätigt
+   * - Kompilierung und USB-Installation
+     - Noch nicht durchgeführt.
+     - Offen
+   * - WLAN, Native API und OTA
+     - Noch nicht praktisch getestet.
+     - Offen
+
+Diese Vorprüfung ersetzt keinen der definierten Funktionstests T01–T18.
+Der nächste Schritt ist die Kompilierung der Firmware im ESPHome-Container
+und anschliessend die Erstinstallation über USB am Windows-PC.
+
 Weitere Realisierung und Testnachweise
 --------------------------------------
 
-Der Schaltplan, die tatsächliche Pinbelegung, die ESPHome-Firmware,
-die Home-Assistant-Integration, die eigene
+Der Schaltplan, die tatsächliche Pinbelegung, die Firmwareinstallation,
+die Sensor- und Home-Assistant-Geräteintegration, die eigene
 Softwareintegration und die Montage werden in den nachfolgenden
 Zwischenständen anhand der real ausgeführten Arbeiten ergänzt.
 Vor der Verdrahtung prüfe ich die Board-Version, die Anschlussbelegung
@@ -622,6 +802,9 @@ Vorläufige Einführungsrisiken
    * - WLAN-Kommunikation und Geräteerkennung unter Docker Desktop
      - ESP32-Verbindung, API und OTA testen; bei Bedarf manuelle IP-Integration. Smartphone-Zugriff separat prüfen.
      - Offen
+   * - Unterschiedliche Quell- und Laufzeitkonfigurationen
+     - Änderungen in Git pflegen, vor jedem Build bereitstellen und validieren.
+     - Offen
    * - Zeitdruck und eigene Softwareintegration
      - Schnittstellenprototyp frühzeitig durchführen und Aufwand nachführen.
      - Offen
@@ -641,9 +824,11 @@ Die erste USB-Geräteerkennung des FireBeetle am Windows-PC ist bestätigt.
 Die lokale Docker-Umgebung mit Home Assistant und ESPHome ist
 über den Browser erreichbar; beide Container laufen und der ESPHome-
 Healthcheck ist erfolgreich. Die Softwareversionen sind bestätigt.
-Als Nächstes fixiere ich die Image-Tags, richte Home Assistant ein
-und bereite die erste
-ESPHome-Firmware sowie den konkreten Schaltplan vor.
+Home Assistant ist eingerichtet und die ESPHome-Grundkonfiguration
+ist erfolgreich validiert. Als Nächstes kompiliere und installiere ich
+die Firmware und prüfe WLAN- sowie API-Kommunikation. Der Neustart mit
+fixierten Image-Tags und die aktuellen Git-Commits sind noch nicht
+bestätigt. Die Sensorverdrahtung und die Funktionstests folgen danach.
 
 Quellen und Nachweise
 ---------------------
@@ -658,3 +843,6 @@ Quellen und Nachweise
 * `DFRobot – Schaltplan DFR0654 V1.0 <https://dfimg.dfrobot.com/nobody/wiki/fd28d987619c16281bdc4f40990e5a1c.PDF>`_ (abgerufen am 12.12.2026).
 * `WAGO – Verbindungsklemme 221-412 <https://www.wago.com/global/installation-terminal-blocks-and-connectors/splicing-connector-with-levers/p/221-412>`_ (abgerufen am 12.12.2026).
 * `Apple – Wichtige Sicherheitsinformationen, Netzteilspezifikationen <https://support.apple.com/guide/iphone/important-safety-information-iph301fc905/ios>`_ (abgerufen am 12.12.2026).
+
+* Eigene Screenshots der Home-Assistant-Ersteinrichtung und der ESPHome-Gerätekonfiguration sowie PowerShell-Ausgabe der YAML-Validierung vom 12.12.2026. Standortkarte nicht übernommen.
+* `ESPHome – Command Line Interface <https://esphome.io/guides/cli/>`_ (abgerufen am 12.12.2026).
