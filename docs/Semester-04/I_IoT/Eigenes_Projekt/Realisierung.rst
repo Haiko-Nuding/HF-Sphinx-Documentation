@@ -4,8 +4,8 @@ Realisierungsbericht – Smart Window
 :Autor: Haiko Nuding
 :Modul: IoT – Semester 04
 :Datum: 12.12.2026
-:Version: 0.2
-:Status: Fotografische Materialkontrolle und ergänzende Beschaffung dokumentiert
+:Version: 0.4.1
+:Status: USB-Erkennung und lokales Docker-Deployment bestätigt; Firmware-Inbetriebnahme offen
 
 Ausgangslage
 ------------
@@ -22,11 +22,11 @@ Konzeptbericht bleiben die Grundlage der Realisierung. Die formelle
 Konzeptfreigabe ist im bisherigen Bericht noch als ausstehend vermerkt;
 eine neue Bestätigung liegt diesem Zwischenstand nicht zugrunde.
 
-In diesem Zwischenstand dokumentiere ich ausschliesslich den
-Wareneingang, die ergänzende Materialbeschaffung und die Vorbereitung der weiteren Realisierung. Es wurden
-noch keine Schaltungen aufgebaut oder elektrische Funktionstests
-nachgewiesen. Weiterführende Homelab-Integrationen sind nicht Teil
-dieser Realisierungsabgabe.
+Dieser Zwischenstand umfasst den Wareneingang, die ergänzende
+Materialbeschaffung, die USB-Inbetriebnahme des FireBeetle und das
+lokale Docker-Deployment. Sensorschaltungen wurden noch nicht aufgebaut
+oder getestet. Die spätere Migration auf einen Ubuntu Server und die
+Integration in TofuBox sind nicht Teil dieser Realisierungsabgabe.
 
 Aktualisierter Zeitplan
 -----------------------
@@ -47,7 +47,7 @@ Die tatsächlichen Aufwände werden erst bei der Durchführung erfasst.
      - Fotos vollständig; Detailprüfungen offen
    * - 12.–13.12.2026
      - AP02–AP04: Arbeitsumgebung, Schaltplan, erster Fensterkontakt
-     - AP02.1: Zubehör erfasst; AP02.2–AP04 geplant
+     - AP02.1: Zubehör erfasst; AP02.2: USB-Erkennung und Docker-Weboberflächen bestätigt; AP03–AP04 geplant
    * - 13.–14.12.2026
      - AP05–AP06: Zweiter Fensterkontakt, SHT31, ESPHome
      - Geplant
@@ -222,7 +222,7 @@ Einheiten und Verpackungen, nicht deren elektrische Funktionsfähigkeit.
 
        Zweites FireBeetle-Board mit Verpackung und Anschlussleisten
      - Erfassung der Sensordaten, Verarbeitung und WLAN-Kommunikation mit ESPHome. Einsatz: 1, Reserve: 1.
-     - Modell und Artikelnummer auf beiden Verpackungen lesbar. Separate Anschlussleisten vorhanden. Bestückung, Pinbelegung und USB-Funktion noch prüfen.
+     - Modell und Artikelnummer auf beiden Verpackungen lesbar. Angelötete Buchsenleisten am geöffneten Board sichtbar; USB-Erkennung bestätigt. Pinbelegung und Firmware-Kommunikation noch prüfen.
    * - **HW-07**
 
        425430
@@ -292,7 +292,7 @@ Ich ergänze das Inventar mit festen IDs für die vorhandenen Hilfsmittel.
           :alt: Migros Electronics USB-A-auf-USB-C-Kabel
           :width: 145px
      - USB-Verbindung zum PC für Stromversorgung und Programmierung.
-     - Steckertypen und Länge erkennbar. Datenübertragung noch durch USB-Erkennung am PC bestätigen.
+     - Steckertypen und Länge erkennbar. USB-Geräteerkennung am PC bestätigt; serielle Kommunikation mit dem Mikrocontroller noch prüfen.
    * - **HM-02**
      - **WAGO 221-412 Verbindungsklemmen**
 
@@ -334,9 +334,8 @@ Stromversorgung und Arbeitsumgebung
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Für die Erstprogrammierung verwende ich HM-01 zwischen PC und
-FireBeetle. Ob das Kabel Daten überträgt, prüfe ich anhand der
-USB-/seriellen Geräteerkennung. Ein separates Netzteil ist hierfür
-nicht nötig. Für den späteren Dauerbetrieb bevorzuge ich das vorhandene
+FireBeetle. Die USB-Geräteerkennung ist erfolgreich (siehe technische
+Arbeitsumgebung). Ein separates Netzteil ist hierfür nicht nötig. Für den späteren Dauerbetrieb bevorzuge ich das vorhandene
 Apple-USB-C-Netzteil mit USB-C-auf-USB-C-Kabel, sofern das Typenschild
 und der Funktionstest die Eignung bestätigen. Das FireBeetle DFR0654-F
 ist laut Hersteller für 5 V DC am USB-C-Anschluss ausgelegt. Im
@@ -373,11 +372,220 @@ Ich verwende die Verbindungsklemmen und das Isolierband ausschliesslich
 für die Niederspannungsschaltung; Netzteile werden nicht geöffnet oder
 verändert. Verdrahtungsarbeiten erfolgen bei getrennter Stromversorgung.
 
+Technische Arbeitsumgebung
+--------------------------
+
+Erste USB-Inbetriebnahme (12.12.2026)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Ich habe einen FireBeetle ESP32-E (HW-06) ausgepackt und mit dem
+USB-A-auf-USB-C-Kabel (HM-01) an meinen Windows-PC angeschlossen.
+Die grüne LED leuchtet. Die bereits angelöteten Buchsenleisten sind
+sichtbar und ermöglichen den lötfreien Anschluss über Jumperkabel.
+Die zusätzlich gelieferten Stiftleisten werden dafür nicht benötigt.
+Sensoren und Breadboard sind noch nicht angeschlossen.
+
+.. figure:: ../../../_static/img/sem4/iot/Smart_Window/02_hardwareaufbau/firebeetle_usb_erstinbetriebnahme.png
+   :alt: FireBeetle mit USB-C-Verbindung, grüner LED und angelöteten Buchsenleisten
+   :width: 320px
+   :align: center
+
+   Erster USB-Testaufbau des FireBeetle ohne externe Sensorik.
+
+Im Windows-Geräte-Manager wird unter «Anschlüsse (COM & LPT)»
+``USB-SERIAL CH340K (COM7)`` angezeigt. Damit ist die USB-Erkennung
+nachgewiesen. Eine zusätzliche Treiberinstallation ist für diesen
+Stand nicht erforderlich. Die Kommunikation mit dem ESP32 selbst
+und die Firmware-Inbetriebnahme sind noch nicht nachgewiesen.
+
+.. figure:: ../../../_static/img/sem4/iot/Smart_Window/02_hardwareaufbau/windows_ch340k_com7.png
+   :alt: Windows-Geräte-Manager mit USB-SERIAL CH340K am Anschluss COM7
+   :width: 90%
+   :align: center
+
+   Erkennung der USB-Seriell-Schnittstelle am Windows-PC.
+
+.. list-table:: Vorprüfung der USB-Inbetriebnahme
+   :header-rows: 1
+   :widths: 35 45 20
+
+   * - Prüfschritt
+     - Ist-Ergebnis
+     - Status
+   * - USB-Stromversorgung
+     - Grüne LED leuchtet; keine unabhängige Spannungsmessung.
+     - Bestätigt
+   * - USB-Geräteerkennung
+     - USB-SERIAL CH340K (COM7) sichtbar.
+     - Bestätigt
+   * - Serielle Kommunikation mit ESP32 und Firmware
+     - Noch nicht durchgeführt.
+     - Offen
+
+Diese Vorprüfung ersetzt keinen der Testfälle T01–T18 aus dem Konzept.
+
+Containerbasierte Entwicklungsumgebung (12.12.2026)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Abweichend von der bisherigen Home-Assistant-OS-Umgebung in VirtualBox
+betreibe ich Home Assistant und ESPHome lokal unter Windows mit Docker
+Desktop (WSL 2) und Docker Compose. Die Konfiguration wird in einem
+separaten Git-Repository namens ``smart-window`` versioniert. Dadurch
+kann ich die Dienste unabhängig von der bisherigen Modulumgebung
+betreiben und später auf eine andere Docker-Umgebung übertragen.
+Die Migration auf Ubuntu Server ist nicht Gegenstand dieser Realisierung.
+
+.. list-table:: Technische Arbeitsumgebung
+   :header-rows: 1
+   :widths: 35 40 25
+
+   * - Komponente
+     - Version / Konfiguration
+     - Status
+   * - Docker CLI
+     - 29.1.3
+     - Bestätigt
+   * - Docker Compose
+     - v2.40.3-desktop.1
+     - Bestätigt
+   * - Docker Desktop / WSL
+     - Linux-Container, WSL 2
+     - Läuft
+   * - Home Assistant Container
+     - 2026.12.2
+     - Container läuft; Weboberfläche erreichbar
+   * - ESPHome
+     - 2026.11.3 (Device Builder 1.28.2)
+     - Container healthy; Weboberfläche erreichbar
+
+Die Laufzeitdaten liegen unter ``data/`` und sind gemäss der vorgesehenen
+Git-Konfiguration von der Versionsverwaltung ausgeschlossen. Die
+versionierten Verzeichnisse ``esphome/`` und ``homeassistant/`` werden
+später mit den projektrelevanten Konfigurationen befüllt; sie sind nicht
+automatisch mit den Laufzeitverzeichnissen synchronisiert. Die lokale
+Datei ``.env`` wird nicht versioniert, die Vorlage ``.env.example``
+enthielt beim ersten Deployment die Zeitzone ``Europe/Zurich`` und
+die beiden Image-Tags ``stable``. Die tatsächlich installierten Versionen
+wurden per Kommandozeile ermittelt. Für reproduzierbare Deployments
+werden die Tags ``2026.12.2`` (Home Assistant) und ``2026.11.3`` (ESPHome)
+in beiden Dateien vorgesehen. Der erneute Start mit den fixierten
+Tags ist zu diesem Stand noch nicht bestätigt. Die bestehenden Docker-Projekte bleiben ausserhalb des
+Smart-Window-Compose-Projekts.
+
+.. code-block:: yaml
+   :caption: compose.yaml – lokales Deployment
+
+   name: smart-window
+
+   services:
+     homeassistant:
+       image: ghcr.io/home-assistant/home-assistant:${HA_VERSION:-stable}
+       restart: unless-stopped
+       stop_grace_period: 60s
+       environment:
+         TZ: ${TZ:-Europe/Zurich}
+       ports:
+         - "127.0.0.1:8123:8123"
+       volumes:
+         - ./data/homeassistant:/config
+       networks:
+         - smart-window-network
+
+     esphome:
+       image: ghcr.io/esphome/esphome:${ESPHOME_VERSION:-stable}
+       restart: unless-stopped
+       environment:
+         TZ: ${TZ:-Europe/Zurich}
+         ESPHOME_DASHBOARD_USE_PING: "true"
+       ports:
+         - "127.0.0.1:6052:6052"
+       volumes:
+         - ./data/esphome:/config
+       networks:
+         - smart-window-network
+
+   networks:
+     smart-window-network:
+       driver: bridge
+
+Die beiden Weboberflächen sind vorerst ausschliesslich über die lokale
+Loopback-Adresse des Windows-PCs erreichbar. Das separate Bridge-Netzwerk
+trennt das Projekt von den anderen Compose-Netzwerken. Die Kommunikation
+mit dem ESP32 im WLAN und die automatische Geräteerkennung sind noch
+nicht getestet; bei Bedarf wird die Integration über die Geräte-IP
+vorgenommen.
+
+Deployment und Funktionsnachweis
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Nach dem Start von Docker Desktop habe ich die Linux-Container-Umgebung
+überprüft. Beide Images wurden mit ``docker compose pull`` erfolgreich
+heruntergeladen. Anschliessend waren die beiden Weboberflächen erreichbar.
+Die Screenshots belegen den ersten Start vor der Einrichtung der Geräte.
+Die anschliessende Kontrolle mit ``docker compose ps`` bestätigt, dass
+beide Container laufen. ESPHome wechselte von ``health: starting``
+zu ``healthy``; für Home Assistant wurde der Status ``Up`` ausgegeben.
+Die installierten Versionen wurden direkt in den Containern ermittelt.
+
+.. code-block:: text
+   :caption: Versionsprüfung am 12.12.2026 (PowerShell)
+
+   PS> docker compose exec homeassistant python -m homeassistant --version
+   2026.12.2
+   PS> docker compose exec esphome esphome version
+   Version: 2026.11.3
+
+.. figure:: ../../../_static/img/sem4/iot/Smart_Window/03_arbeitsumgebung/homeassistant_erststart.png
+   :alt: Home Assistant Willkommensseite nach dem ersten Containerstart
+   :width: 90%
+   :align: center
+
+   Home Assistant – Ersteinrichtung unter localhost:8123 erreichbar.
+
+.. figure:: ../../../_static/img/sem4/iot/Smart_Window/03_arbeitsumgebung/esphome_erststart.png
+   :alt: ESPHome Device Builder mit leerem Geräteverzeichnis
+   :width: 90%
+   :align: center
+
+   ESPHome Device Builder – Weboberfläche unter localhost:6052 erreichbar.
+
+.. list-table:: Vorprüfung des Deployments
+   :header-rows: 1
+   :widths: 35 45 20
+
+   * - Prüfschritt
+     - Ist-Ergebnis
+     - Status
+   * - Docker Engine erreichbar
+     - Linux-Container; WSL-Distribution läuft.
+     - Bestätigt
+   * - Images herunterladen
+     - Beide Images erfolgreich heruntergeladen.
+     - Bestätigt
+   * - Containerstatus
+     - Home Assistant: Up; ESPHome: Up (healthy).
+     - Bestätigt
+   * - Softwareversionen
+     - Home Assistant 2026.12.2; ESPHome 2026.11.3.
+     - Bestätigt
+   * - Home Assistant öffnen
+     - Willkommensseite sichtbar.
+     - Bestätigt
+   * - ESPHome öffnen
+     - Device Builder sichtbar.
+     - Bestätigt
+   * - ESP32-Anbindung / API / OTA
+     - Noch nicht durchgeführt.
+     - Offen
+
+Diese Vorprüfung ist noch kein Nachweis der Sensor- und
+Automationsfunktionen gemäss A01–A10.
+
 Weitere Realisierung und Testnachweise
 --------------------------------------
 
-Die technische Arbeitsumgebung, der Schaltplan, die tatsächliche
-Pinbelegung, die ESPHome-Konfiguration, Home Assistant, die eigene
+Der Schaltplan, die tatsächliche Pinbelegung, die ESPHome-Firmware,
+die Home-Assistant-Integration, die eigene
 Softwareintegration und die Montage werden in den nachfolgenden
 Zwischenständen anhand der real ausgeführten Arbeiten ergänzt.
 Vor der Verdrahtung prüfe ich die Board-Version, die Anschlussbelegung
@@ -400,7 +608,7 @@ Vorläufige Einführungsrisiken
      - Vorgesehene Massnahme
      - Status
    * - Fehlende Hilfsmittel
-     - Zubehör erfasst; Abisolierwerkzeug organisieren, Typenschilder und USB-Datenfunktion prüfen.
+     - Zubehör erfasst und USB-Erkennung bestätigt; Abisolierwerkzeug organisieren und Netzteil-Typenschilder prüfen.
      - Teilweise offen
    * - Fehlende unabhängige elektrische Messungen
      - Funktionsprüfungen dokumentieren; bei Bedarf Multimeter ausleihen, Messlücken ausdrücklich kennzeichnen.
@@ -410,6 +618,9 @@ Vorläufige Einführungsrisiken
      - Offen
    * - Unbekannte elektrische Funktion
      - Einzelkomponenten prüfen; anschliessend schrittweiser Aufbau.
+     - Offen
+   * - WLAN-Kommunikation und Geräteerkennung unter Docker Desktop
+     - ESP32-Verbindung, API und OTA testen; bei Bedarf manuelle IP-Integration. Smartphone-Zugriff separat prüfen.
      - Offen
    * - Zeitdruck und eigene Softwareintegration
      - Schnittstellenprototyp frühzeitig durchführen und Aufwand nachführen.
@@ -426,8 +637,13 @@ Die fotografische Erfassung des Lieferumfangs ist abgeschlossen.
 Die Hardware und wesentliche Hilfsmittel sind als Ausgangspunkt für den
 geplanten Prototypen vorhanden. Ein geeignetes Abisolierwerkzeug,
 Typenschild- und Detailprüfungen sowie elektrische Tests stehen noch aus.
-Als nächstes bereite ich die Arbeitsumgebung vor, kontrolliere die
-benötigten Komponenten im Detail und erstelle den konkreten Schaltplan.
+Die erste USB-Geräteerkennung des FireBeetle am Windows-PC ist bestätigt.
+Die lokale Docker-Umgebung mit Home Assistant und ESPHome ist
+über den Browser erreichbar; beide Container laufen und der ESPHome-
+Healthcheck ist erfolgreich. Die Softwareversionen sind bestätigt.
+Als Nächstes fixiere ich die Image-Tags, richte Home Assistant ein
+und bereite die erste
+ESPHome-Firmware sowie den konkreten Schaltplan vor.
 
 Quellen und Nachweise
 ---------------------
@@ -436,6 +652,8 @@ Quellen und Nachweise
 * Lieferschein der Hardwarebestellung von Bastelgarage (siehe oben).
 * Elf eigene Aufnahmen der gelieferten Hardware vom 12.12.2026.
 * Fünf eigene Aufnahmen der ergänzenden Hilfsmittel vom 12.12.2026.
+* Eigene Aufnahme des USB-Testaufbaus und Screenshot des Windows-Geräte-Managers vom 12.12.2026.
+* Eigene PowerShell-Ausgaben zur Docker-Umgebung, zum Image-Download, Containerstatus und zur Versionsprüfung, Compose-Konfiguration sowie zwei Screenshots der Weboberflächen vom 12.12.2026. Der ESPHome-Screenshot wurde um die Browserleiste gekürzt.
 * `DFRobot – FireBeetle ESP32-E DFR0654-F <https://wiki.dfrobot.com/dfr0654-f>`_ (abgerufen am 12.12.2026).
 * `DFRobot – Schaltplan DFR0654 V1.0 <https://dfimg.dfrobot.com/nobody/wiki/fd28d987619c16281bdc4f40990e5a1c.PDF>`_ (abgerufen am 12.12.2026).
 * `WAGO – Verbindungsklemme 221-412 <https://www.wago.com/global/installation-terminal-blocks-and-connectors/splicing-connector-with-levers/p/221-412>`_ (abgerufen am 12.12.2026).
