@@ -4,8 +4,8 @@ Realisierungsbericht – Smart Window
 :Autor: Haiko Nuding
 :Modul: IoT – Semester 04
 :Datum: 12.12.2026
-:Version: 0.1
-:Status: Realisierung begonnen – fotografische Materialkontrolle abgeschlossen
+:Version: 0.2
+:Status: Fotografische Materialkontrolle und ergänzende Beschaffung dokumentiert
 
 Ausgangslage
 ------------
@@ -23,7 +23,7 @@ Konzeptfreigabe ist im bisherigen Bericht noch als ausstehend vermerkt;
 eine neue Bestätigung liegt diesem Zwischenstand nicht zugrunde.
 
 In diesem Zwischenstand dokumentiere ich ausschliesslich den
-Wareneingang und die Vorbereitung der weiteren Realisierung. Es wurden
+Wareneingang, die ergänzende Materialbeschaffung und die Vorbereitung der weiteren Realisierung. Es wurden
 noch keine Schaltungen aufgebaut oder elektrische Funktionstests
 nachgewiesen. Weiterführende Homelab-Integrationen sind nicht Teil
 dieser Realisierungsabgabe.
@@ -47,7 +47,7 @@ Die tatsächlichen Aufwände werden erst bei der Durchführung erfasst.
      - Fotos vollständig; Detailprüfungen offen
    * - 12.–13.12.2026
      - AP02–AP04: Arbeitsumgebung, Schaltplan, erster Fensterkontakt
-     - Geplant
+     - AP02.1: Zubehör erfasst; AP02.2–AP04 geplant
    * - 13.–14.12.2026
      - AP05–AP06: Zweiter Fensterkontakt, SHT31, ESPHome
      - Geplant
@@ -269,15 +269,109 @@ verpackt.
 Zusätzlich benötigte Hilfsmittel
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Ein Teil der Hilfsmittel muss noch organisiert werden. Die folgende
-Liste dient als Vorbereitung; welche Gegenstände bereits vorhanden
-sind, ist noch nicht im Einzelnen bestätigt.
+Am 12.12.2026 habe ich weiteres Zubehör organisiert und fünf eigene
+Fotos aufgenommen. Zwei bereits vorhandene Apple-Netzteile sind auf
+einem gemeinsamen Foto abgebildet. Die Mengen der verpackten Sets
+entsprechen den Verpackungsangaben und wurden nicht einzeln gezählt.
+Ich ergänze das Inventar mit festen IDs für die vorhandenen Hilfsmittel.
 
-* USB-Datenkabel und geeignetes USB-Netzteil.
-* Multimeter zur Durchgangs- und Widerstandsmessung.
-* Geeignetes Abisolierwerkzeug und Verbindungsklemmen.
-* Lösbares Befestigungsmaterial für die Fensterkontakte.
-* Optional: Referenzthermometer für Vergleichsmessungen.
+.. list-table:: Ergänzende Hilfsmittel (12.12.2026)
+   :header-rows: 1
+   :widths: 10 23 16 23 28
+
+   * - ID
+     - Zubehör / Menge
+     - Eigenes Foto
+     - Hauptfunktion
+     - Beurteilung / offene Prüfung
+   * - **HM-01**
+     - **Migros Electronics USB-A-auf-USB-C-Kabel**
+
+       1 Stück, 1 m
+     - .. image:: ../../../_static/img/sem4/iot/Smart_Window/01_material/hm01_usb_datenkabel.jpg
+          :alt: Migros Electronics USB-A-auf-USB-C-Kabel
+          :width: 145px
+     - USB-Verbindung zum PC für Stromversorgung und Programmierung.
+     - Steckertypen und Länge erkennbar. Datenübertragung noch durch USB-Erkennung am PC bestätigen.
+   * - **HM-02**
+     - **WAGO 221-412 Verbindungsklemmen**
+
+       1 Packung, 16 Stück laut Aufdruck
+     - .. image:: ../../../_static/img/sem4/iot/Smart_Window/01_material/hm02_wago_221_412.jpg
+          :alt: WAGO 221-412 Verbindungsklemmen
+          :width: 145px
+     - Lötfreie Verlängerung der Fensterkontaktleitungen. Je Ader eine separate Klemme.
+     - Für LIYY mit 0.25 mm² geeignet. Feindrähtig 0.14–4 mm², massiv/mehrdrähtig 0.2–4 mm²; Abisolierlänge 11 mm. Querschnitt der Sensoradern und fester Sitz noch prüfen.
+   * - **HM-04**
+     - **Apple USB-Netzteile**
+
+       2 Stück, links USB-C, rechts USB-A; USB-C-auf-USB-C-Kabel laut eigener Angabe vorhanden
+     - .. image:: ../../../_static/img/sem4/iot/Smart_Window/01_material/hm04_apple_netzteile.jpg
+          :alt: Apple USB-Netzteile
+          :width: 145px
+     - Spätere separate 5-V-Stromversorgung des FireBeetle. Bevorzugt USB-C-Netzteil.
+     - Modell, Ausgangsspannung und Stromstärke anhand der Typenschilder noch bestätigen. Dauerbetrieb und USB-C-auf-USB-C-Kompatibilität praktisch prüfen.
+   * - **HM-05**
+     - **Steffen Isolierband (7084 119)**
+
+       2 Rollen, je 15 mm × 10 m laut Aufdruck
+     - .. image:: ../../../_static/img/sem4/iot/Smart_Window/01_material/hm05_isolierband.jpg
+          :alt: Steffen Isolierband (7084 119)
+          :width: 145px
+     - Ergänzender Schutz und provisorische Bündelung von Niederspannungsleitungen.
+     - Vorhanden; kein Ersatz für eine sichere Klemme, Zugentlastung oder dauerhafte Befestigung.
+   * - **HM-06**
+     - **tesa Powerstrips Small (57550-00014)**
+
+       1 Packung, 14 Stück laut Aufdruck
+     - .. image:: ../../../_static/img/sem4/iot/Smart_Window/01_material/hm06_powerstrips.jpg
+          :alt: tesa Powerstrips Small (57550-00014)
+          :width: 145px
+     - Lösbare Montage der beiden Reedkontakte und Magnete ohne Bohren.
+     - Vier Klebestreifen vorgesehen. Eignung der Fensteroberfläche, Abstand der Kontakte und frei zugängliche Abziehlaschen noch prüfen.
+
+Stromversorgung und Arbeitsumgebung
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Für die Erstprogrammierung verwende ich HM-01 zwischen PC und
+FireBeetle. Ob das Kabel Daten überträgt, prüfe ich anhand der
+USB-/seriellen Geräteerkennung. Ein separates Netzteil ist hierfür
+nicht nötig. Für den späteren Dauerbetrieb bevorzuge ich das vorhandene
+Apple-USB-C-Netzteil mit USB-C-auf-USB-C-Kabel, sofern das Typenschild
+und der Funktionstest die Eignung bestätigen. Das FireBeetle DFR0654-F
+ist laut Hersteller für 5 V DC am USB-C-Anschluss ausgelegt. Im
+Schaltplan V1.0 sind die USB-C-Erkennungswiderstände vorhanden.
+Ein standardkonformes USB-PD-Netzteil liefert ohne Aushandlung keine
+höhere Spannung als 5 V. Die üblichen Apple-18-/20-W-Netzteile bieten
+5 V / 3 A; das übliche USB-A-5-W-Modell 5 V / 1 A. Die konkreten
+Modelle meiner Netzteile sind noch nicht bestätigt. Das USB-A-Netzteil
+ist eine mögliche Alternative, deren Stabilität unter Last zu prüfen ist.
+
+Anpassung des Prüf- und Beschaffungsvorgehens
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Ich wähle einen pragmatischen, schrittweisen Aufbau mit den vorhandenen
+Hilfsmitteln. Ein Multimeter ist für diesen Zwischenstand nicht als
+vorhanden bestätigt. Für den ersten Prototyp plane ich daher die
+Identifikation der 10-kΩ-Widerstände anhand der Sortimentsbeschriftung
+und Farbringe, die Überprüfung der Fensterkontakte anhand der
+GPIO-Zustände und die Überprüfung der Sensorkommunikation über ESPHome
+und I2C. Diese Methoden ersetzen keine unabhängige Widerstands-,
+Spannungs- oder Durchgangsmessung. Falls die Fehlersuche oder ein
+Testnachweis solche Messungen erfordert, organisiere ich ein Multimeter,
+vorzugsweise leihweise. Nicht durchführbare Messungen kennzeichne ich
+explizit. Die Anforderungen A01–A10 und Testfälle T01–T18 bleiben bestehen.
+
+Für die Verlängerung des LIYY-Kabels benötige ich noch ein geeignetes Werkzeug
+zum Abmanteln und Abisolieren sowie bei Bedarf einen Kabelschneider.
+Für die Erstprogrammierung und den ersten Versuch mit kurzen,
+vorgefertigten Leitungen ist dies kein Hindernis. Die Eignung der
+Anschlussenden und Klemmstellen wird vor der Verdrahtung geprüft.
+Ein Referenzthermometer bleibt optional und ist noch nicht bestätigt.
+
+Ich verwende die Verbindungsklemmen und das Isolierband ausschliesslich
+für die Niederspannungsschaltung; Netzteile werden nicht geöffnet oder
+verändert. Verdrahtungsarbeiten erfolgen bei getrennter Stromversorgung.
 
 Weitere Realisierung und Testnachweise
 --------------------------------------
@@ -306,7 +400,10 @@ Vorläufige Einführungsrisiken
      - Vorgesehene Massnahme
      - Status
    * - Fehlende Hilfsmittel
-     - Verfügbarkeit klären und benötigtes Material organisieren.
+     - Zubehör erfasst; Abisolierwerkzeug organisieren, Typenschilder und USB-Datenfunktion prüfen.
+     - Teilweise offen
+   * - Fehlende unabhängige elektrische Messungen
+     - Funktionsprüfungen dokumentieren; bei Bedarf Multimeter ausleihen, Messlücken ausdrücklich kennzeichnen.
      - Offen
    * - Unbestätigte Pin- und Aderbelegung
      - Bauteile auspacken, Herstellerunterlagen und Kennzeichnungen prüfen.
@@ -326,8 +423,9 @@ Zwischenfazit
 -------------
 
 Die fotografische Erfassung des Lieferumfangs ist abgeschlossen.
-Die Hardware ist als Ausgangspunkt für den geplanten Prototypen
-vorhanden; Detailprüfungen und elektrische Tests stehen noch aus.
+Die Hardware und wesentliche Hilfsmittel sind als Ausgangspunkt für den
+geplanten Prototypen vorhanden. Ein geeignetes Abisolierwerkzeug,
+Typenschild- und Detailprüfungen sowie elektrische Tests stehen noch aus.
 Als nächstes bereite ich die Arbeitsumgebung vor, kontrolliere die
 benötigten Komponenten im Detail und erstelle den konkreten Schaltplan.
 
@@ -337,3 +435,8 @@ Quellen und Nachweise
 * Initialisierungsbericht und Konzeptbericht meines Smart-Window-Projekts.
 * Lieferschein der Hardwarebestellung von Bastelgarage (siehe oben).
 * Elf eigene Aufnahmen der gelieferten Hardware vom 12.12.2026.
+* Fünf eigene Aufnahmen der ergänzenden Hilfsmittel vom 12.12.2026.
+* `DFRobot – FireBeetle ESP32-E DFR0654-F <https://wiki.dfrobot.com/dfr0654-f>`_ (abgerufen am 12.12.2026).
+* `DFRobot – Schaltplan DFR0654 V1.0 <https://dfimg.dfrobot.com/nobody/wiki/fd28d987619c16281bdc4f40990e5a1c.PDF>`_ (abgerufen am 12.12.2026).
+* `WAGO – Verbindungsklemme 221-412 <https://www.wago.com/global/installation-terminal-blocks-and-connectors/splicing-connector-with-levers/p/221-412>`_ (abgerufen am 12.12.2026).
+* `Apple – Wichtige Sicherheitsinformationen, Netzteilspezifikationen <https://support.apple.com/guide/iphone/important-safety-information-iph301fc905/ios>`_ (abgerufen am 12.12.2026).
