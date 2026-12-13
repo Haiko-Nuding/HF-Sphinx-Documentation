@@ -4,8 +4,8 @@ Realisierungsbericht – Smart Window
 :Autor: Haiko Nuding
 :Modul: IoT – Semester 04
 :Datum: 13.12.2026
-:Version: 0.5
-:Status: Firmware-Inbetriebnahme, WLAN, Home-Assistant-Integration und verschlüsseltes OTA bestätigt; Sensoraufbau offen
+:Version: 0.6.1
+:Status: Firmware-Inbetriebnahme, WLAN, Home-Assistant-Integration und verschlüsseltes OTA bestätigt; AP03 aufgebaut; AP04 erster Fensterkontakt in ESPHome und Home Assistant erfolgreich getestet
 
 Ausgangslage
 ------------
@@ -28,8 +28,11 @@ lokale Docker-Deployment, die Home-Assistant-Ersteinrichtung sowie die
 validierte ESPHome-Grundkonfiguration sowie deren Installation, WLAN-Fehlerbehebung,
 Home-Assistant-Integration und verschlüsselte OTA-Updates. Der separate
 Stromversorgungstest wurde von mir als erfolgreich bestätigt.
-Sensorschaltungen wurden noch nicht aufgebaut
-oder getestet. Die spätere Migration auf einen Ubuntu Server und die
+Der erste Fensterkontakt wurde auf dem Breadboard aufgebaut, in ESPHome
+integriert und durch einen Magnettest mit wiederholten Zustandswechseln
+getestet. Die Anzeige des Sensorzustands und wiederholte Zustandswechsel
+in Home Assistant sind ebenfalls nachgewiesen. Die spätere Migration
+auf einen Ubuntu Server und die
 Integration in TofuBox sind nicht Teil dieser Realisierungsabgabe.
 
 Aktualisierter Zeitplan
@@ -51,7 +54,7 @@ Die tatsächlichen Aufwände werden erst bei der Durchführung erfasst.
      - Fotos vollständig; Detailprüfungen offen
    * - 12.–13.12.2026
      - AP02–AP04: Arbeitsumgebung, Schaltplan, erster Fensterkontakt
-     - AP02.1: Zubehör erfasst; AP02.2: Docker-Deployment und USB-Erkennung bestätigt; AP02.3: Home Assistant eingerichtet; AP02.4: Firmware, WLAN, API und OTA bestätigt; separater Versorgungstest gemeldet; AP03–AP04 geplant
+     - AP02.1: Zubehör erfasst; AP02.2: Docker-Deployment und USB-Erkennung bestätigt; AP02.3: Home Assistant eingerichtet; AP02.4: Firmware, WLAN, API und OTA bestätigt; separater Versorgungstest gemeldet; AP03: erster Schaltkreis aufgebaut; AP04: Firmware, Magnettest in ESPHome und Home-Assistant-Sensortest erfolgreich; funktional abgeschlossen
    * - 13.–14.12.2026
      - AP05–AP06: Zweiter Fensterkontakt, SHT31, ESPHome
      - Geplant
@@ -1060,26 +1063,369 @@ geeignet. Der vollständige Test T11 verlangt zusätzlich die korrekte
 Nichtverfügbarkeit der Sensorwerte, Störungsmeldung und erneute
 Zustandsprüfung. Diese Kriterien sind noch nicht getestet.
 
+AP03 – Hardwaregrundlagen und vorbereitende Verdrahtung
+-------------------------------------------------------
+
+Am 13.12.2026 begann ich mit der Vorbereitung des ersten Fensterkontakts.
+Der FireBeetle besitzt bereits Buchsenleisten und wird neben dem Breadboard
+platziert. Für die Verbindung bereitete ich drei Male-to-Male-Jumperkabel
+in Rot, Schwarz und Gelb vor. Die Verdrahtung erfolgt ohne USB- oder
+Batterieversorgung.
+
+Nummerierter Pinplan
+^^^^^^^^^^^^^^^^^^^^
+
+Zur eindeutigen Identifikation nummeriere ich die Buchsenleisten in
+Draufsicht (USB-C oben, Antenne unten) von oben nach unten: links L1–L18,
+rechts R1–R14. Diese projektspezifischen Positionsnummern sind keine
+GPIO-Nummern. Die Zuordnung wurde mit dem offiziellen DFRobot-Pinout
+abgeglichen. Die rechte Leiste beginnt auf Höhe von L5.
+
+.. figure:: ../../../_static/img/sem4/iot/Smart_Window/02_hardwareaufbau/firebeetle_pinplan_nummeriert.png
+   :alt: Nummerierter FireBeetle-Pinplan mit R2, R3 und L16
+   :width: 90%
+   :align: center
+
+   Eigene schematische Darstellung nach dem offiziellen DFRobot-Pinout.
+
+.. list-table:: Vorgesehene Anschlüsse für den ersten Fensterkontakt
+   :header-rows: 1
+   :widths: 20 20 25 35
+
+   * - Farbe
+     - Steckplatz
+     - Platinenanschluss
+     - Ziel
+   * - Rot
+     - R2
+     - 3V3
+     - Linke Plus-Schiene des Breadboards
+   * - Schwarz
+     - R3
+     - GND
+     - Linke Minus-Schiene des Breadboards
+   * - Gelb
+     - L16
+     - GPIO25 / D2
+     - Signalknoten a10 des ersten Fensterkontakts
+
+Der 10-kOhm-Pull-up-Widerstand verbindet 3V3 mit dem Signalknoten;
+der Fensterkontakt verbindet den Signalknoten bei geschlossenem Kontakt
+mit GND. Die Kontaktfunktion wird im nachfolgenden AP04 praktisch geprüft.
+
+.. figure:: ../../../_static/img/sem4/iot/Smart_Window/02_hardwareaufbau/hw07_10k_pullup_identifikation.png
+   :alt: Widerstandsbündel mit der Beschriftung 10K
+   :width: 320px
+   :align: center
+
+   Identifikation anhand der Bündelbeschriftung 10K und eigener Farbcodekontrolle.
+
+Der Widerstandswert ist anhand der Beschriftung und der eigenen
+Farbcodekontrolle identifiziert; eine unabhängige Messung fehlt.
+
+.. figure:: ../../../_static/img/sem4/iot/Smart_Window/02_hardwareaufbau/firebeetle_jumper_vorbereitung.png
+   :alt: FireBeetle mit drei eingesteckten Jumperkabeln ohne USB-Kabel
+   :width: 320px
+   :align: center
+
+   Vorbereitende Verdrahtung mit drei Jumperkabeln; die Steckpositionen
+   sind durch die Perspektive und die Stecker nicht abschliessend überprüfbar.
+
+Der Fotobeleg zeigt den vorbereitenden Aufbau. Die Buchsen am FireBeetle
+sind teilweise verdeckt. Die folgenden Fotos dokumentieren die
+Breadboard-Seite; eine unabhängige elektrische Messung liegt nicht vor.
+
+Lötfreier Aufbau des ersten Fensterkontakts
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Die Stromschienen meines MB-102 sind von links nach rechts mit Minus
+und Plus beschriftet. Ich verwende die linke Schienengruppe. Die fünf
+Kontakte a10 bis e10 bilden den gemeinsamen Signalknoten. Der Aufbau
+wurde ohne Stromversorgung durchgeführt. Ich setzte den 10-kOhm-Widerstand
+mit vorsichtig gebogenen, ungekürzten Anschlussdrähten ein und verband
+beide bereits abisolierten Reedkontaktleitungen direkt mit dem Breadboard.
+Für diesen Tischaufbau waren weder Löten noch WAGO-Klemmen erforderlich.
+
+.. list-table:: Steckplan des ersten Fensterkontakts (Soll-Belegung)
+   :header-rows: 1
+   :widths: 36 32 32
+
+   * - Verbindung
+     - Ausgangspunkt
+     - Ziel
+   * - Rot (M–M)
+     - 3V3 / R2
+     - Linke Plus-Schiene
+   * - Schwarz (M–M)
+     - GND / R3
+     - Linke Minus-Schiene
+   * - Gelb (M–M)
+     - GPIO25 / D2 / L16
+     - a10
+   * - Pull-up, 10 kΩ
+     - Linke Plus-Schiene
+     - b10
+   * - Reedkontakt, kürzere Leitung
+     - c10
+     - Reedkontakt
+   * - Reedkontakt, längere Leitung
+     - Reedkontakt
+     - Linke Minus-Schiene
+
+.. figure:: ../../../_static/img/sem4/iot/Smart_Window/02_hardwareaufbau/breadboard_initial_wiring.png
+   :alt: FireBeetle und Breadboard mit roten, schwarzen und gelben Jumperkabeln
+   :width: 460px
+   :align: center
+
+   Erster Aufbau der Versorgungs- und Signalleitungen.
+
+.. figure:: ../../../_static/img/sem4/iot/Smart_Window/02_hardwareaufbau/breadboard_pullup_resistor.png
+   :alt: Eingesetzter Pull-up-Widerstand am Breadboard
+   :width: 340px
+   :align: center
+
+   10-kOhm-Pull-up zwischen Plus-Schiene und Signalknoten.
+
+.. figure:: ../../../_static/img/sem4/iot/Smart_Window/02_hardwareaufbau/breadboard_window_contact_1.png
+   :alt: Breadboard mit Widerstand und angeschlossenem Reedkontakt
+   :width: 85%
+   :align: center
+
+   Erster vollständiger Sensoraufbau auf dem Breadboard.
+
+.. figure:: ../../../_static/img/sem4/iot/Smart_Window/02_hardwareaufbau/window_contact_1_schaltplan.png
+   :alt: Schaltplan mit 3.3 V, 10 kOhm Pull-up, GPIO25 und Reedkontakt nach GND
+   :width: 85%
+   :align: center
+
+   Elektrischer Soll-Schaltplan, eigene Darstellung.
+
+Bei entferntem Magneten zieht der Widerstand den Eingang auf HIGH.
+Bei geschlossenem Reedkontakt wird der Eingang auf GND gezogen (LOW).
+Die Zuordnung entspricht dem geplanten Fensterzustand offen bzw.
+geschlossen. Die Spannungswerte sind Sollwerte, keine Messwerte.
+
+AP04 – Erster Fensterkontakt: Firmware und Funktionstest
+--------------------------------------------------------
+
+ESPHome-Konfiguration und Validierung
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Am 13.12.2026 erweiterte ich die bestehende YAML-Konfiguration um den
+GPIO-Binärsensor. Der externe Pull-up erlaubt den Eingangsmodus ohne
+internen Pull-up. Eine Entprellung von 50 ms filtert kurze Kontaktwechsel.
+Die API- und OTA-Verschlüsselung sowie die WLAN-Secrets bleiben unverändert.
+
+.. code-block:: yaml
+   :caption: Ergänzung in esphome/smart-window.yaml
+
+   binary_sensor:
+     - platform: gpio
+       name: "Window Contact 1"
+       id: window_contact_1
+       device_class: window
+       pin:
+         number: GPIO25
+         mode: INPUT
+         inverted: false
+       filters:
+         - delayed_on_off: 50ms
+
+.. code-block:: powershell
+
+   Copy-Item esphome/smart-window.yaml data/esphome/smart-window.yaml -Force
+   docker compose exec esphome esphome config /config/smart-window.yaml
+   docker compose exec esphome esphome compile /config/smart-window.yaml
+
+Die Validierung meldete ``INFO Configuration is valid!``. GPIO25 wurde
+als Eingang ohne internen Pull-up und ohne Signalumkehr aufgelöst.
+Die Kompilierung endete mit ``INFO Successfully compiled program.``.
+
+.. list-table:: Speicherbedarf im Vergleich zur Grundfirmware
+   :header-rows: 1
+   :widths: 34 24 24 18
+
+   * - Ressource
+     - Grundfirmware
+     - Fensterkontakt 1
+     - Differenz
+   * - RAM (Bytes)
+     - 43'916 (24.3 %)
+     - 44'020 (24.4 %)
+     - +104
+   * - Flash App-Partition (Bytes)
+     - 731'783 (39.9 %)
+     - 744'311 (40.6 %)
+     - +12'528
+
+Die Kapazitäten betragen laut Build 180'736 Bytes RAM und 1'835'008 Bytes
+App-Partition. Die Angaben beziehen sich auf den Build, nicht auf den
+dynamischen Speicherverbrauch. Der Build-Zeitstempel lautet
+13.12.2026, 14:40:29 +0100 (Konfigurationshash 0x763ddc32).
+
+Verschlüsseltes OTA-Update
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Nach der Sichtkontrolle und Wiederinbetriebnahme übertrug ich die neue
+Firmware drahtlos. Der Upload erreichte 100 % und bestätigte den
+verschlüsselten Verbindungsaufbau sowie die erfolgreiche Installation.
+Die Firmware umfasste 744'432 Bytes, komprimiert 518'783 Bytes; die
+Übertragung dauerte 4.27 s, das gesamte Update 4.74 s.
+
+.. code-block:: powershell
+
+   docker compose exec esphome esphome upload /config/smart-window.yaml --device <ESP32-IP>
+
+.. figure:: ../../../_static/img/sem4/iot/Smart_Window/04_esphome/esphome_ota_window_contact_1.png
+   :alt: Erfolgreiches verschlüsseltes OTA-Update der ersten Sensorfirmware
+   :width: 95%
+   :align: center
+
+   Dritter erfolgreicher OTA-Upload, erstmals mit funktionaler Erweiterung.
+   Lokale IP-Adresse im Screenshot anonymisiert.
+
+Praktischer Magnettest (13.12.2026)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Ich betätigte den Fensterkontakt mit dem zugehörigen Magneten wiederholt
+und beobachtete die drahtlosen ESPHome-Laufzeitprotokolle. Die erwarteten
+Zustandswechsel wurden erkannt. Im eigenen 14 Sekunden langen Video sind
+mehrere aufeinanderfolgende OFF- und ON-Meldungen des Sensors sichtbar.
+Der Funktionstest des ersten Kontakts in ESPHome war erfolgreich.
+
+.. code-block:: powershell
+
+   docker compose exec esphome esphome logs /config/smart-window.yaml --device <ESP32-IP>
+
+.. code-block:: text
+   :caption: Sichtbare Zustandsfolge im Videonachweis (ohne Log-Präfixe)
+
+   'Window Contact 1': >> OFF
+   'Window Contact 1': >> ON
+   'Window Contact 1': >> OFF
+   'Window Contact 1': >> ON
+   'Window Contact 1': >> OFF
+   'Window Contact 1': >> ON
+
+.. figure:: ../../../_static/img/sem4/iot/Smart_Window/04_esphome/window_contact_1_log_video.png
+   :alt: Standbild des Videonachweises mit wiederholten OFF- und ON-Meldungen
+   :width: 85%
+   :align: center
+
+   Ausschnitt aus dem eigenen Testvideo mit den erkannten Zustandswechseln.
+
+.. TODO: Nach dem Upload des eigenen Videos folgende Direktive mit der
+   tatsächlichen YouTube-ID aktivieren (Sphinx-YouTube-Erweiterung erforderlich):
+
+   .. youtube:: YOUTUBEID
+
+Home-Assistant-Funktionstest (13.12.2026)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Nach dem erfolgreichen Magnettest öffnete ich in Home Assistant unter
+Settings, Devices & services, ESPHome die Geräteseite Smart Window.
+Die neue Sensorentität Window Contact 1 wurde automatisch angezeigt.
+Das Gerät ist weiterhin der Area Kitchen zugeordnet. Die angezeigte
+Firmware 2026.11.3 mit Build-Zeitstempel 13.12.2026, 14:40:29 +0100
+entspricht der zuvor kompilierten und per OTA installierten Sensorfirmware.
+
+Ich betätigte den Fensterkontakt erneut mit dem Magneten. Home Assistant
+zeigte die Zustände Closed (Magnet am Kontakt) und Open (Magnet entfernt)
+wie erwartet an. Das Aktivitätsprotokoll dokumentiert sechs aufeinanderfolgende
+Zustandsmeldungen. Zum Zeitpunkt des Screenshots lautet der Sensorzustand Open.
+
+.. list-table:: Beobachtete Zustandsmeldungen in Home Assistant
+   :header-rows: 1
+   :widths: 40 30 30
+
+   * - Uhrzeit (lokal)
+     - Anzeige
+     - Bedeutung
+   * - 14:57:26
+     - Closed
+     - Geschlossen
+   * - 14:57:28
+     - Open
+     - Offen
+   * - 14:57:33
+     - Closed
+     - Geschlossen
+   * - 14:57:35
+     - Open
+     - Offen
+   * - 14:57:37
+     - Closed
+     - Geschlossen
+   * - 14:57:38
+     - Open
+     - Offen
+
+.. figure:: ../../../_static/img/sem4/iot/Smart_Window/04_esphome/homeassistant_window_contact_1_test.png
+   :alt: Smart Window in Kitchen mit Sensor Window Contact 1 und wiederholten Open- und Closed-Einträgen
+   :width: 95%
+   :align: center
+
+   Erfolgreicher Home-Assistant-Funktionstest des ersten Fensterkontakts
+   mit Aktivitätsprotokoll (MAC-Adresse und lokaler Benutzername anonymisiert).
+
+Damit ist die durchgängige Funktion vom Reedkontakt über GPIO25, ESPHome
+und die Native API bis zur Zustandsanzeige in Home Assistant bestätigt.
+Auch die Erreichbarkeit nach dem dritten OTA-Update ist nachgewiesen.
+Die Zeitstempel dienen als Nachweis der Zustandsfolge, nicht als Messung
+der Übertragungslatenz. Der Test erfolgte am Tischaufbau und ersetzt
+weder den Langzeittest noch die Abnahmetests am endgültigen Montageort.
+AP04 ist funktional abgeschlossen.
+
+.. list-table:: Teilprüfungen des ersten Fensterkontakts
+   :header-rows: 1
+   :widths: 37 43 20
+
+   * - Prüfung
+     - Ist-Ergebnis
+     - Status
+   * - YAML und Build
+     - Validierung und Kompilierung erfolgreich
+     - Bestanden
+   * - Verschlüsseltes OTA
+     - 100 %, OTA successful
+     - Bestanden
+   * - Wiederholter Magnettest in ESPHome
+     - Wechsel OFF / ON in Videonachweis, eigene Erfolgsbestätigung
+     - Bestanden
+   * - Home-Assistant-Entität und Zustandsanzeige
+     - Sensor sichtbar; sechs wechselnde Closed- und Open-Meldungen im Aktivitätsprotokoll
+     - Bestanden
+   * - T01 / T02 gemäss Konzept
+     - Erster Kontakt am Tisch als Teilnachweis; zweiter Kontakt, endgültige Kabellänge und Stabilität fehlen
+     - Teilnachweis
+
+Die Zustandsanzeige in Home Assistant ist nachgewiesen. Die tatsächliche
+Latenz, elektrische Pegel und Dauerstabilität wurden noch nicht separat
+gemessen. Der erste Kontakt ist für die weiteren Tests bereit;
+die vollständigen Abnahmetests T01 und T02 bleiben offen.
+
 Weitere Realisierung und Testnachweise
 --------------------------------------
 
-Der Schaltplan, die tatsächliche Pinbelegung, die Sensorintegration,
-die Automationen, die eigene Softwareintegration und die Montage werden in den nachfolgenden
-Zwischenständen anhand der real ausgeführten Arbeiten ergänzt.
+Der Schaltplan und die Funktion des ersten Kontakts in ESPHome und
+Home Assistant sind dokumentiert.
+Die weitere Sensorintegration, die Automationen, die eigene Softwareintegration
+und die Montage folgen in den nächsten Zwischenständen.
 Vor der Verdrahtung prüfe ich die Board-Version, die Anschlussbelegung
 des SHT31 und die Kontaktfunktion. Ich verdrahte im spannungslosen
 Zustand und schütze die Elektronik vor elektrostatischer Entladung.
 
 Die Testfälle T01–T18 gemäss Konzeptbericht sind noch nicht vollständig
 durchgeführt; die Inbetriebnahmeprüfungen liefern einen Teilnachweis
-für die Kommunikationsgrundlage von T11. Elektrische Messwerte,
-Sensor- und Automationsnachweise stehen weiterhin aus. Die fotografische
+für die Kommunikationsgrundlage von T11 sowie den ersten Kontakt als
+Teilnachweis zu T01 und T02. Elektrische Messwerte, weitere Sensor- und
+Automationsnachweise stehen weiterhin aus. Die fotografische
 Materialkontrolle und die Firmwaretests ersetzen keine Gesamtabnahme.
 
 Vorläufige Einführungsrisiken
 -----------------------------
 
-.. list-table:: Offene Punkte vor dem Hardwareaufbau
+.. list-table:: Offene Punkte während des Hardwareaufbaus
    :header-rows: 1
    :widths: 35 50 15
 
@@ -1093,13 +1439,13 @@ Vorläufige Einführungsrisiken
      - Funktionsprüfungen dokumentieren; bei Bedarf Multimeter ausleihen, Messlücken ausdrücklich kennzeichnen.
      - Offen
    * - Unbestätigte Pin- und Aderbelegung
-     - Bauteile auspacken, Herstellerunterlagen und Kennzeichnungen prüfen.
-     - Offen
+     - Board-Pinplan abgeglichen; erster Kontakt funktioniert. Weitere Pin- und SHT31-Aderbelegung sowie elektrische Messung offen.
+     - Teilweise offen
    * - Unbekannte elektrische Funktion
-     - Einzelkomponenten prüfen; anschliessend schrittweiser Aufbau.
-     - Offen
+     - Erster Reedkontakt in ESPHome und Home Assistant erfolgreich; zweiter Kontakt und SHT31 schrittweise prüfen.
+     - Teilweise reduziert
    * - WLAN-Kommunikation und Geräteerkennung unter Docker Desktop
-     - WLAN, API, manuelle IP-Integration und verschlüsseltes OTA nachgewiesen; DHCP-Adresswechsel, Wiederanbindung, Montageort und Smartphone-Zugriff separat prüfen.
+     - WLAN, API, manuelle IP-Integration, verschlüsseltes OTA und Sensoranzeige nach dem dritten Update nachgewiesen; DHCP-Adresswechsel, gezielter Wiederanbindungstest, Montageort und Smartphone-Zugriff separat prüfen.
      - Teilweise reduziert
    * - Unterschiedliche Quell- und Laufzeitkonfigurationen
      - Änderungen in Git pflegen, vor jedem Build bereitstellen und validieren.
@@ -1127,8 +1473,12 @@ als erfolgreich bestätigt; Netzteilmodell und Dauerbetrieb bleiben offen.
 Die technische Git-Befehlshistorie vom 12.12.2026 enthält die Commit- und
 Push-Befehle für Infrastruktur und Firmwarekonfiguration; die jeweilige
 Erfolgsausgabe und der Commit des Schulrepositorys liegen hier nicht vor.
-Als Nächstes folgen AP03 (Pinbelegung und Schaltplan) und AP04 (erster
-Fensterkontakt). Die elektrischen Detailprüfungen, Sensorik, Automationen,
+AP03 ist für den ersten Schaltkreis umgesetzt. AP04 belegt die erfolgreiche
+Firmware-Erweiterung, den verschlüsselten Upload und den wiederholten
+Magnettest in ESPHome sowie den erfolgreichen Funktionstest in Home
+Assistant. AP04 ist funktional abgeschlossen; der Git-Zwischenstand
+ist noch zu sichern. Als Nächstes folgt AP05, der zweite Fensterkontakt.
+Die elektrischen Detailprüfungen, weitere Sensorik, Automationen,
 eigene Softwareintegration und Gesamttests sind weiterhin offen. Eine
 Einführung ist noch nicht freigegeben. TofuBox bleibt ein Folgeprojekt.
 
@@ -1151,3 +1501,10 @@ Quellen und Nachweise
 
 * Eigene PowerShell-Ausgaben zum Deployment mit fixierten Tags, zur Firmware-Kompilierung, zur Dateiprüfung und zum WLAN-Scan vom 13.12.2026.
 * Eigene Screenshots der USB-Installation, WLAN-Fehleranalyse, drahtlosen Logs, Home-Assistant-Integration und beiden OTA-Uploads vom 13.12.2026; Foto des FireBeetle mit USB-Kabel. Netzwerk- und Benutzerdaten in neuen Nachweisen teilweise anonymisiert.
+
+* Eigene Fotos des 10-kOhm-Widerstandsbündels und der Jumpervorbereitung vom 13.12.2026.
+* `DFRobot – offizielles Pinout DFR0654-F <https://dfimg.dfrobot.com/62b2fb5caa613609f271523c/wiki/e25b0ab211e60424824371baad2c0c81_0x0.png.webp>`_ (abgerufen am 13.12.2026); eigene nummerierte Darstellung auf dieser Grundlage.
+
+* Eigene Fotos des Breadboard-Aufbaus, des Pull-up-Widerstands und des ersten Reedkontakts vom 13.12.2026; eigene PowerShell-Ausgaben zur Validierung, Kompilierung und zum dritten OTA-Upload.
+* Eigenes Testvideo (14 Sekunden, 13.12.2026) mit ESPHome-Zustandswechseln; YouTube-ID wird nach dem Upload ergänzt.
+* Eigener Screenshot der Home-Assistant-Geräteseite mit Sensorzustand und Aktivitätsprotokoll vom 13.12.2026; MAC-Adresse und Benutzername anonymisiert.
