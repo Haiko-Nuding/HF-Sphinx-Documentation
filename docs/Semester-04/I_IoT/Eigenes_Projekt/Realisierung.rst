@@ -3,9 +3,9 @@ Realisierungsbericht – Smart Window
 
 :Autor: Haiko Nuding
 :Modul: IoT – Semester 04
-:Datum: 12.12.2026
-:Version: 0.4.2
-:Status: Docker-Deployment, Home-Assistant-Ersteinrichtung und ESPHome-Konfiguration bestätigt; Firmwareinstallation offen
+:Datum: 13.12.2026
+:Version: 0.5
+:Status: Firmware-Inbetriebnahme, WLAN, Home-Assistant-Integration und verschlüsseltes OTA bestätigt; Sensoraufbau offen
 
 Ausgangslage
 ------------
@@ -25,7 +25,10 @@ eine neue Bestätigung liegt diesem Zwischenstand nicht zugrunde.
 Dieser Zwischenstand umfasst den Wareneingang, die ergänzende
 Materialbeschaffung, die USB-Inbetriebnahme des FireBeetle und das
 lokale Docker-Deployment, die Home-Assistant-Ersteinrichtung sowie die
-validierte ESPHome-Grundkonfiguration. Sensorschaltungen wurden noch nicht aufgebaut
+validierte ESPHome-Grundkonfiguration sowie deren Installation, WLAN-Fehlerbehebung,
+Home-Assistant-Integration und verschlüsselte OTA-Updates. Der separate
+Stromversorgungstest wurde von mir als erfolgreich bestätigt.
+Sensorschaltungen wurden noch nicht aufgebaut
 oder getestet. Die spätere Migration auf einen Ubuntu Server und die
 Integration in TofuBox sind nicht Teil dieser Realisierungsabgabe.
 
@@ -42,13 +45,13 @@ Die tatsächlichen Aufwände werden erst bei der Durchführung erfasst.
 
    * - Zeitraum
      - Arbeitspaket
-     - Status am 12.12.2026
+     - Status am 13.12.2026
    * - 12.12.2026
      - AP01: Wareneingang und fotografisches Hardwareinventar
      - Fotos vollständig; Detailprüfungen offen
    * - 12.–13.12.2026
      - AP02–AP04: Arbeitsumgebung, Schaltplan, erster Fensterkontakt
-     - AP02.1: Zubehör erfasst; AP02.2: Docker-Deployment und USB-Erkennung bestätigt; AP02.3: Home Assistant eingerichtet; AP02.4: YAML validiert, Firmwareinstallation offen; AP03–AP04 geplant
+     - AP02.1: Zubehör erfasst; AP02.2: Docker-Deployment und USB-Erkennung bestätigt; AP02.3: Home Assistant eingerichtet; AP02.4: Firmware, WLAN, API und OTA bestätigt; separater Versorgungstest gemeldet; AP03–AP04 geplant
    * - 13.–14.12.2026
      - AP05–AP06: Zweiter Fensterkontakt, SHT31, ESPHome
      - Geplant
@@ -223,7 +226,7 @@ Einheiten und Verpackungen, nicht deren elektrische Funktionsfähigkeit.
 
        Zweites FireBeetle-Board mit Verpackung und Anschlussleisten
      - Erfassung der Sensordaten, Verarbeitung und WLAN-Kommunikation mit ESPHome. Einsatz: 1, Reserve: 1.
-     - Modell und Artikelnummer auf beiden Verpackungen lesbar. Angelötete Buchsenleisten am geöffneten Board sichtbar; USB-Erkennung bestätigt. Pinbelegung und Firmware-Kommunikation noch prüfen.
+     - Modell und Artikelnummer auf beiden Verpackungen lesbar. Angelötete Buchsenleisten am geöffneten Board sichtbar; USB-Erkennung bestätigt. Firmware-Kommunikation des Hauptboards bestätigt (13.12.2026); Pinbelegung und Reserveboard noch prüfen.
    * - **HW-07**
 
        425430
@@ -311,7 +314,7 @@ Ich ergänze das Inventar mit festen IDs für die vorhandenen Hilfsmittel.
           :alt: Apple USB-Netzteile
           :width: 145px
      - Spätere separate 5-V-Stromversorgung des FireBeetle. Bevorzugt USB-C-Netzteil.
-     - Modell, Ausgangsspannung und Stromstärke anhand der Typenschilder noch bestätigen. Dauerbetrieb und USB-C-auf-USB-C-Kompatibilität praktisch prüfen.
+     - Modell, Ausgangsspannung und Stromstärke anhand der Typenschilder noch bestätigen. Separater USB-Versorgungstest am 13.12.2026 als erfolgreich gemeldet; konkretes Netzteilmodell, Dauerbetrieb und USB-C-auf-USB-C-Kompatibilität bleiben offen.
    * - **HM-05**
      - **Steffen Isolierband (7084 119)**
 
@@ -377,7 +380,7 @@ Technische Arbeitsumgebung
 --------------------------
 
 Erste USB-Inbetriebnahme (12.12.2026)
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Ich habe einen FireBeetle ESP32-E (HW-06) ausgepackt und mit dem
 USB-A-auf-USB-C-Kabel (HM-01) an meinen Windows-PC angeschlossen.
@@ -406,7 +409,7 @@ und die Firmware-Inbetriebnahme sind noch nicht nachgewiesen.
 
    Erkennung der USB-Seriell-Schnittstelle am Windows-PC.
 
-.. list-table:: Vorprüfung der USB-Inbetriebnahme
+.. list-table:: Vorprüfung der USB-Inbetriebnahme (12.12.2026)
    :header-rows: 1
    :widths: 35 45 20
 
@@ -470,8 +473,15 @@ enthielt beim ersten Deployment die Zeitzone ``Europe/Zurich`` und
 die beiden Image-Tags ``stable``. Die tatsächlich installierten Versionen
 wurden per Kommandozeile ermittelt. Für reproduzierbare Deployments
 werden die Tags ``2026.12.2`` (Home Assistant) und ``2026.11.3`` (ESPHome)
-in beiden Dateien vorgesehen. Der erneute Start mit den fixierten
-Tags ist zu diesem Stand noch nicht bestätigt. Die bestehenden Docker-Projekte bleiben ausserhalb des
+in beiden Dateien verwendet. Am 13.12.2026 stellte ich fest, dass die lokale
+``.env`` noch ``stable`` enthielt, obwohl die Vorlage bereits angepasst war.
+Nach Übernahme der Vorlage (``Copy-Item .env.example .env -Force``),
+``docker compose config --images``, ``docker compose pull`` und
+``docker compose up -d`` bestätigte ``docker compose ps`` beide
+versionsspezifischen Image-Tags und laufende Container. Der ESPHome-
+Healthcheck war unmittelbar danach noch in der Startphase; die spätere
+Kompilierung und Gerätekommunikation bestätigen die Funktion des Dienstes.
+Die bestehenden Docker-Projekte bleiben ausserhalb des
 Smart-Window-Compose-Projekts.
 
 .. code-block:: yaml
@@ -551,7 +561,7 @@ Die installierten Versionen wurden direkt in den Containern ermittelt.
 
    ESPHome Device Builder – Weboberfläche unter localhost:6052 erreichbar.
 
-.. list-table:: Vorprüfung des Deployments
+.. list-table:: Vorprüfung des Deployments (12.12.2026)
    :header-rows: 1
    :widths: 35 45 20
 
@@ -652,11 +662,11 @@ Der FireBeetle verwendet die klassische ESP32-Variante. Die Validierung
 bestätigt das ESP-IDF-Framework und löst die vorgesehenen Standardwerte
 auf. Die Native API ist für verschlüsselte Kommunikation konfiguriert;
 die OTA-Konfiguration verwendet gemäss Validierung denselben Schlüssel.
-Die tatsächliche Kommunikation und die Updatefunktion sind noch nicht
-getestet.
+Zum Zeitpunkt der Validierung waren Kommunikation und Updatefunktion noch
+nicht getestet. Die praktischen Nachweise vom 13.12.2026 folgen unten.
 
 Zugangsdaten und Konfigurationsbereitstellung
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Die Vorlage ``esphome/secrets.example.yaml`` enthält ausschliesslich
 Platzhalter für WLAN-SSID, WLAN-Passwort und API-Schlüssel. Die reale
@@ -731,7 +741,7 @@ sensiblen Zeilen der tatsächlichen PowerShell-Ausgabe.
    Die Konfigurationsdatei wird im Device Builder erkannt. Der Status
    Offline ist vor der ersten Firmwareinstallation erwartungsgemäss.
 
-.. list-table:: Vorprüfung der Firmwarekonfiguration
+.. list-table:: Vorprüfung der Firmwarekonfiguration (12.12.2026)
    :header-rows: 1
    :widths: 37 43 20
 
@@ -758,24 +768,313 @@ sensiblen Zeilen der tatsächlichen PowerShell-Ausgabe.
      - Offen
 
 Diese Vorprüfung ersetzt keinen der definierten Funktionstests T01–T18.
-Der nächste Schritt ist die Kompilierung der Firmware im ESPHome-Container
-und anschliessend die Erstinstallation über USB am Windows-PC.
+Die folgende Inbetriebnahme baut auf dieser validierten Konfiguration auf.
+
+Firmware-Inbetriebnahme und Kommunikation (AP02.4, 13.12.2026)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Kompilierung und Speicherbedarf
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Die validierte YAML-Datei wird durch ESPHome in C++-Quellcode umgesetzt
+und mit ESP-IDF für den ESP32 kompiliert. Für diesen Schritt ist keine
+USB-Verbindung erforderlich. Die Build-Artefakte entstehen unter
+``/config/.esphome/build/smart-window/build/`` und sind dank Bind Mount
+auch unter ``data/esphome/.esphome/build/smart-window/build/`` verfügbar.
+
+.. code-block:: powershell
+
+   docker compose exec esphome esphome compile /config/smart-window.yaml
+
+.. code-block:: text
+   :caption: Auszug aus dem ersten erfolgreichen Build
+
+   RAM:   [==        ]  24.3% (used 43916 bytes from 180736 bytes)
+   Flash: [====      ]  39.9% (used 731783 bytes from 1835008 bytes)
+   INFO Successfully compiled program.
+
+.. list-table:: Speicherstatistik der Grundfirmware
+   :header-rows: 1
+   :widths: 35 25 25 15
+
+   * - Bereich
+     - Belegt (Bytes)
+     - Gesamt (Bytes)
+     - Belegt
+   * - DRAM
+     - 43'916
+     - 180'736
+     - 24.3 %
+   * - IRAM
+     - 77'111
+     - 131'072
+     - 58.83 %
+   * - Flash (App-Partition)
+     - 731'783
+     - 1'835'008
+     - 39.9 %
+
+Die Werte beschreiben den statischen Build, nicht die dynamische
+Heap-Auslastung oder den gesamten physischen Flash-Speicher. Die
+Toolchain verwendet ESP-IDF 5.5.6, esptool 4.14.0 und CMake 3.30.2.
+Die Factory-Datei wurde mit ``Get-Item`` unter Windows nachgewiesen:
+797'440 Bytes, Änderungsdatum 13.12.2026, 12:51 Uhr. Der interne
+Build-Zeitstempel des ersten Logs stammt vom 12.12.2026; der
+Dateinachweis und die später installierte Firmware belegen den Stand
+vom 13.12.2026. Nach Einbindung der Sensorik prüfe ich den Speicherbedarf erneut.
+
+.. list-table:: Erzeugte Firmwaredateien
+   :header-rows: 1
+   :widths: 40 60
+
+   * - Datei
+     - Funktion
+   * - firmware.factory.bin
+     - Erstinstallation über USB, einschliesslich Bootloader und Partitionstabelle
+   * - firmware.ota.bin / smart-window.bin
+     - Anwendungsfirmware für spätere Updates; der Upload verwendete smart-window.bin
+   * - firmware.elf
+     - Programmdatei mit zusätzlichen Informationen für Debugging
+
+Die Build-Dateien können Zugangsdaten enthalten und werden nicht in Git
+oder in die Schulabgabe aufgenommen.
+
+USB-Erstinstallation
+^^^^^^^^^^^^^^^^^^^^
+
+Der Linux-Container hat keinen direkten Zugriff auf den Windows-COM-Port.
+Deshalb verwende ich ESPHome Web im Browser und installiere die bereits
+kompilierte Factory-Datei über die serielle USB-Verbindung. Eine generische
+Ersteinrichtungsfirmware oder zusätzliche USB-Durchreichung ist nicht nötig.
+
+.. figure:: ../../../_static/img/sem4/iot/Smart_Window/04_esphome/esphome_web_connected.png
+   :alt: ESPHome Web zeigt Verbunden
+   :width: 90%
+   :align: center
+
+   Serielle Verbindung zwischen Browser und FireBeetle.
+
+
+.. figure:: ../../../_static/img/sem4/iot/Smart_Window/04_esphome/esphome_web_factory_image.png
+   :alt: Auswahl der Factory-Binärdatei
+   :width: 90%
+   :align: center
+
+   Auswahl der selbst kompilierten Datei firmware.factory.bin.
+
+
+.. figure:: ../../../_static/img/sem4/iot/Smart_Window/04_esphome/esphome_web_installation_success.png
+   :alt: ESPHome Web meldet Installation abgeschlossen
+   :width: 90%
+   :align: center
+
+   Erfolgreiche Erstinstallation der eigenen Firmware.
+
+WLAN-Fehleranalyse und Wiederholungstest (ERR-01)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Die erste Firmware startete, konnte aber keine Verbindung zum WLAN
+aufbauen. Die seriellen Logs meldeten wiederholt ``Probe Request
+Unsuccessful``, ``Connecting to network failed`` und ``No networks found``.
+Der konfigurierte WLAN-Name gehörte zum 5-GHz-Netz. Das FireBeetle ESP32-E
+unterstützt nur 2.4 GHz. Mit ``netsh wlan show networks mode=bssid``
+identifizierte ich das eigene 2.4-GHz-Netz auf Kanal 11 (WPA2-Personal,
+CCMP). Ich korrigierte die lokale SSID, stellte die Secrets erneut bereit,
+kompilierte die Firmware nochmals und installierte sie erneut über USB.
+Der API-Schlüssel blieb unverändert. Die WLAN-Daten sind nicht versioniert.
+
+.. code-block:: powershell
+
+   Copy-Item esphome/secrets.yaml data/esphome/secrets.yaml -Force
+   docker compose exec esphome esphome compile /config/smart-window.yaml
+
+
+.. figure:: ../../../_static/img/sem4/iot/Smart_Window/04_esphome/esphome_wifi_error.png
+   :alt: Serielle Logs mit WLAN-Verbindungsfehlern
+   :width: 90%
+   :align: center
+
+   Fehlgeschlagener WLAN-Verbindungsaufbau vor der Korrektur (SSID anonymisiert).
+
+
+.. figure:: ../../../_static/img/sem4/iot/Smart_Window/04_esphome/esphome_device_builder_online.png
+   :alt: Smart Window im Device Builder online
+   :width: 90%
+   :align: center
+
+   Erfolgreicher Wiederholungstest: Smart Window ist über das Netzwerk erreichbar.
+
+Die drahtlosen Logs im Device Builder bestätigten anschliessend
+``Connected: YES``, Kanal 11, Signalstärke -50 dBm sowie die Native API
+auf TCP 6053 mit ``Noise encryption: YES``. Die OTA-Schnittstelle auf
+TCP 3232 meldete ``Encryption: required``. Die IP-Adresse wurde per
+Laufzeitprotokoll ermittelt; sie kann sich bei DHCP-Zuteilung ändern.
+Der Laptop kann weiterhin das 5-GHz-Netz verwenden, sofern beide Geräte
+im gegenseitig erreichbaren lokalen Netzwerk liegen. ERR-01 ist nach
+dem erfolgreichen Wiederholungstest behoben. Ein Langzeit- und
+Montagestandorttest bleibt offen.
+
+.. figure:: ../../../_static/img/sem4/iot/Smart_Window/04_esphome/esphome_wireless_api_logs.png
+   :alt: Drahtloses Protokoll mit WLAN und Verschlüsselungsstatus
+   :width: 90%
+   :align: center
+
+   WLAN-Verbindung, Signalstärke, Native API und OTA-Konfiguration (Netzwerkdaten anonymisiert).
+
+Home-Assistant-Integration
+^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+In TofuHome fügte ich unter Settings, Devices & services die Integration
+ESPHome hinzu. Dazu verwendete ich die ermittelte ESP32-IP-Adresse,
+Port 6053 und den bestehenden API-Verschlüsselungsschlüssel. Das Gerät
+Smart Window wurde der Area Kitchen zugeordnet. Die Geräteseite bestätigt
+Espressif ESP32 und die Firmware 2026.11.3 mit Build-Zeitstempel
+13.12.2026, 13:11:09 Uhr (+0100). Da noch keine Sensoren konfiguriert
+sind, enthält das Gerät erwartungsgemäss noch keine Entitäten.
+Home Assistant kommuniziert direkt mit dem ESP32; der Device Builder
+ist für Entwicklung, Updates und Diagnose zuständig.
+
+.. figure:: ../../../_static/img/sem4/iot/Smart_Window/04_esphome/homeassistant_esphome_kitchen.png
+   :alt: Smart Window der Area Kitchen zugeordnet
+   :width: 90%
+   :align: center
+
+   Gerätezuordnung bei der Einrichtung der ESPHome-Integration.
+
+
+.. figure:: ../../../_static/img/sem4/iot/Smart_Window/04_esphome/homeassistant_smart_window_device.png
+   :alt: Registriertes Smart-Window-Gerät ohne Entitäten
+   :width: 90%
+   :align: center
+
+   Erfolgreich registriertes Gerät in Home Assistant (MAC-Adresse anonymisiert).
+
+Verschlüsselte OTA-Updates und separate Stromversorgung
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Ich übertrage die bereits kompilierte Firmware erneut über WLAN,
+um die Updatefunktion ohne zusätzliche Funktionsänderungen zu prüfen.
+Der Befehl verwendet den vorhandenen Build und die IP-Adresse des
+Geräts, nicht die serielle Schnittstelle. Die Adresse ist im folgenden
+Beispiel anonymisiert und muss lokal ersetzt werden.
+
+.. code-block:: powershell
+
+   docker compose exec esphome esphome upload /config/smart-window.yaml --device <ESP32-IP>
+
+.. list-table:: OTA-Prüfungen vom 13.12.2026
+   :header-rows: 1
+   :widths: 50 25 25
+
+   * - Prüfmerkmal
+     - Erster Test
+     - Wiederholung
+   * - OTA-Protokoll
+     - Version 2
+     - Version 2
+   * - Verschlüsselte Verbindung / Handshake
+     - Erfolgreich
+     - Erfolgreich
+   * - Firmwaregrösse (Bytes)
+     - 731'904
+     - 731'904
+   * - Komprimierte Grösse (Bytes, Deflate)
+     - 511'452
+     - 511'452
+   * - Uploadzeit
+     - 3.30 s
+     - 4.31 s
+   * - Gesamte Updatezeit
+     - 3.73 s
+     - 4.77 s
+   * - Übertragungsfortschritt
+     - 100 %
+     - 100 %
+   * - Ergebnis
+     - OTA successful
+     - OTA successful
+
+Die komprimierte Übertragung reduzierte die Datenmenge um rund 30.1 %.
+Die Gesamtdauer ist die vom Tool gemeldete Updatezeit, keine Messung
+der vollständigen Wiederanbindung an Home Assistant.
+
+.. figure:: ../../../_static/img/sem4/iot/Smart_Window/04_esphome/esphome_ota_update_success.png
+   :alt: Erster OTA-Upload mit verschlüsselter Verbindung und Erfolgsmeldung
+   :width: 90%
+   :align: center
+
+   Erster erfolgreicher verschlüsselter OTA-Upload.
+
+
+.. figure:: ../../../_static/img/sem4/iot/Smart_Window/04_esphome/esphome_ota_update_repeat.png
+   :alt: Erneuter verschlüsselter OTA-Upload mit Erfolgsmeldung
+   :width: 90%
+   :align: center
+
+   Wiederholung des OTA-Tests; erfolgreiche Übertragung erneut bestätigt.
+
+Anschliessend bestätigte ich den Test der separaten USB-Stromversorgung
+als erfolgreich. Die erneute OTA-Übertragung belegt die Netzwerkerreichbarkeit
+nach dem ersten Update. Das Foto dokumentiert das angeschlossene USB-Kabel
+am Board; das andere Kabelende und das konkrete Netzteil sind nicht sichtbar.
+Die unabhängige Versorgung ist deshalb als eigene Bestätigung erfasst,
+nicht als vollständig fotografisch belegte Messung. Ein separater Nachweis
+der Home-Assistant-Wiederverbindung nach dem letzten Neustart, die
+Netzteil-Typenschildprüfung und der Dauerbetrieb unter Sensorlast bleiben offen.
+
+.. figure:: ../../../_static/img/sem4/iot/Smart_Window/04_esphome/firebeetle_usb_versorgung.png
+   :alt: FireBeetle mit angeschlossenem USB-C-Kabel
+   :width: 320px
+   :align: center
+
+   FireBeetle im aktuellen Testaufbau ohne angeschlossene Sensoren.
+
+.. list-table:: Inbetriebnahmeprüfungen (ergänzend zu T01–T18)
+   :header-rows: 1
+   :widths: 32 48 20
+
+   * - Prüfschritt
+     - Ist-Ergebnis / Nachweis
+     - Status
+   * - Firmware-Build und Erstinstallation
+     - Build-Ausgabe und ESPHome-Web-Erfolgsmeldung
+     - Bestanden
+   * - WLAN und Fehlerbehebung ERR-01
+     - Connected: YES, Kanal 11, Device Builder Online
+     - Bestanden
+   * - Native API und Geräteintegration
+     - Drahtlose Logs, Noise-Verschlüsselung, Gerät in Kitchen registriert
+     - Bestanden
+   * - Verschlüsseltes OTA
+     - Zwei erfolgreiche Uploads und verschlüsselter Handshake
+     - Bestanden
+   * - Separate USB-Stromversorgung
+     - Eigene Bestätigung; Foto zeigt Board und USB-Kabel
+     - Bestätigt
+   * - Wiederanbindung nach letztem Neustart / Langzeitbetrieb
+     - Noch kein separater HA-Statusnachweis und keine Dauerprüfung
+     - Offen
+
+Die Grundinbetriebnahme ist damit für den schrittweisen Hardwareaufbau
+geeignet. Der vollständige Test T11 verlangt zusätzlich die korrekte
+Nichtverfügbarkeit der Sensorwerte, Störungsmeldung und erneute
+Zustandsprüfung. Diese Kriterien sind noch nicht getestet.
 
 Weitere Realisierung und Testnachweise
 --------------------------------------
 
-Der Schaltplan, die tatsächliche Pinbelegung, die Firmwareinstallation,
-die Sensor- und Home-Assistant-Geräteintegration, die eigene
-Softwareintegration und die Montage werden in den nachfolgenden
+Der Schaltplan, die tatsächliche Pinbelegung, die Sensorintegration,
+die Automationen, die eigene Softwareintegration und die Montage werden in den nachfolgenden
 Zwischenständen anhand der real ausgeführten Arbeiten ergänzt.
 Vor der Verdrahtung prüfe ich die Board-Version, die Anschlussbelegung
 des SHT31 und die Kontaktfunktion. Ich verdrahte im spannungslosen
 Zustand und schütze die Elektronik vor elektrostatischer Entladung.
 
-Die Testfälle T01–T18 gemäss Konzeptbericht sind noch nicht
-durchgeführt. Es liegen keine elektrischen Messwerte, Firmware-Logs
-oder Automationsnachweise vor. Die fotografische Materialkontrolle ist
-kein Ersatz für diese Funktionstests.
+Die Testfälle T01–T18 gemäss Konzeptbericht sind noch nicht vollständig
+durchgeführt; die Inbetriebnahmeprüfungen liefern einen Teilnachweis
+für die Kommunikationsgrundlage von T11. Elektrische Messwerte,
+Sensor- und Automationsnachweise stehen weiterhin aus. Die fotografische
+Materialkontrolle und die Firmwaretests ersetzen keine Gesamtabnahme.
 
 Vorläufige Einführungsrisiken
 -----------------------------
@@ -788,7 +1087,7 @@ Vorläufige Einführungsrisiken
      - Vorgesehene Massnahme
      - Status
    * - Fehlende Hilfsmittel
-     - Zubehör erfasst und USB-Erkennung bestätigt; Abisolierwerkzeug organisieren und Netzteil-Typenschilder prüfen.
+     - Zubehör erfasst; separater USB-Versorgungstest bestätigt. Abisolierwerkzeug organisieren, Netzteil-Typenschilder und Dauerbetrieb prüfen.
      - Teilweise offen
    * - Fehlende unabhängige elektrische Messungen
      - Funktionsprüfungen dokumentieren; bei Bedarf Multimeter ausleihen, Messlücken ausdrücklich kennzeichnen.
@@ -800,8 +1099,8 @@ Vorläufige Einführungsrisiken
      - Einzelkomponenten prüfen; anschliessend schrittweiser Aufbau.
      - Offen
    * - WLAN-Kommunikation und Geräteerkennung unter Docker Desktop
-     - ESP32-Verbindung, API und OTA testen; bei Bedarf manuelle IP-Integration. Smartphone-Zugriff separat prüfen.
-     - Offen
+     - WLAN, API, manuelle IP-Integration und verschlüsseltes OTA nachgewiesen; DHCP-Adresswechsel, Wiederanbindung, Montageort und Smartphone-Zugriff separat prüfen.
+     - Teilweise reduziert
    * - Unterschiedliche Quell- und Laufzeitkonfigurationen
      - Änderungen in Git pflegen, vor jedem Build bereitstellen und validieren.
      - Offen
@@ -816,19 +1115,22 @@ noch nicht freigegeben.
 Zwischenfazit
 -------------
 
-Die fotografische Erfassung des Lieferumfangs ist abgeschlossen.
-Die Hardware und wesentliche Hilfsmittel sind als Ausgangspunkt für den
-geplanten Prototypen vorhanden. Ein geeignetes Abisolierwerkzeug,
-Typenschild- und Detailprüfungen sowie elektrische Tests stehen noch aus.
-Die erste USB-Geräteerkennung des FireBeetle am Windows-PC ist bestätigt.
-Die lokale Docker-Umgebung mit Home Assistant und ESPHome ist
-über den Browser erreichbar; beide Container laufen und der ESPHome-
-Healthcheck ist erfolgreich. Die Softwareversionen sind bestätigt.
-Home Assistant ist eingerichtet und die ESPHome-Grundkonfiguration
-ist erfolgreich validiert. Als Nächstes kompiliere und installiere ich
-die Firmware und prüfe WLAN- sowie API-Kommunikation. Der Neustart mit
-fixierten Image-Tags und die aktuellen Git-Commits sind noch nicht
-bestätigt. Die Sensorverdrahtung und die Funktionstests folgen danach.
+Die fotografische Erfassung des Lieferumfangs und die technische
+Grundinbetriebnahme des Hauptboards sind abgeschlossen. Die lokale
+Docker-Infrastruktur läuft mit fixierten Image-Versionen. Die Firmware
+wurde kompiliert, per USB installiert und nach Korrektur der WLAN-SSID
+über das 2.4-GHz-Netz erfolgreich angebunden. Die verschlüsselte Native
+API, die Geräteintegration in TofuHome (Kitchen) sowie zwei verschlüsselte
+OTA-Uploads sind nachgewiesen. Der separate USB-Versorgungstest wurde
+als erfolgreich bestätigt; Netzteilmodell und Dauerbetrieb bleiben offen.
+
+Die technische Git-Befehlshistorie vom 12.12.2026 enthält die Commit- und
+Push-Befehle für Infrastruktur und Firmwarekonfiguration; die jeweilige
+Erfolgsausgabe und der Commit des Schulrepositorys liegen hier nicht vor.
+Als Nächstes folgen AP03 (Pinbelegung und Schaltplan) und AP04 (erster
+Fensterkontakt). Die elektrischen Detailprüfungen, Sensorik, Automationen,
+eigene Softwareintegration und Gesamttests sind weiterhin offen. Eine
+Einführung ist noch nicht freigegeben. TofuBox bleibt ein Folgeprojekt.
 
 Quellen und Nachweise
 ---------------------
@@ -846,3 +1148,6 @@ Quellen und Nachweise
 
 * Eigene Screenshots der Home-Assistant-Ersteinrichtung und der ESPHome-Gerätekonfiguration sowie PowerShell-Ausgabe der YAML-Validierung vom 12.12.2026. Standortkarte nicht übernommen.
 * `ESPHome – Command Line Interface <https://esphome.io/guides/cli/>`_ (abgerufen am 12.12.2026).
+
+* Eigene PowerShell-Ausgaben zum Deployment mit fixierten Tags, zur Firmware-Kompilierung, zur Dateiprüfung und zum WLAN-Scan vom 13.12.2026.
+* Eigene Screenshots der USB-Installation, WLAN-Fehleranalyse, drahtlosen Logs, Home-Assistant-Integration und beiden OTA-Uploads vom 13.12.2026; Foto des FireBeetle mit USB-Kabel. Netzwerk- und Benutzerdaten in neuen Nachweisen teilweise anonymisiert.
