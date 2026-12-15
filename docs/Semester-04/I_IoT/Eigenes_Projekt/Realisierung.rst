@@ -3,12 +3,17 @@ Realisierungsbericht – Smart Window
 
 :Autor: Haiko Nuding
 :Modul: IoT – Semester 04
-:Datum: 13.12.2026
-:Version: 0.7
-:Status: Firmware-Inbetriebnahme, WLAN, Home-Assistant-Integration und verschlüsseltes OTA bestätigt; AP03 aufgebaut; AP04 und AP05: beide Fensterkontakte in ESPHome und Home Assistant funktional getestet
+:Datum: 16.12.2026
+:Version: 0.7.9
+:Status: AP06 Firmware installiert, SHT31-Anschluss offen; AP07.1 Living-Room-Fenster im 3D-Livetest erfolgreich (Eigenbestätigung), weitere Abnahme offen; AP08 geplant
 
 Ausgangslage
 ------------
+
+Wiederkehrende Befehle und Entwicklungsabläufe sind in
+:doc:`Entwickler-Workflows <Entwickler_Workflows>` zusammengefasst.
+Dieses Kapitel ergänzt die tatsächlichen Realisierungsnachweise.
+
 
 Auf Basis meines Initialisierungs- und Konzeptberichts beginne ich am
 12.12.2026 mit der dokumentierten Realisierung von Smart Window. Die
@@ -48,7 +53,7 @@ Die tatsächlichen Aufwände werden erst bei der Durchführung erfasst.
 
    * - Zeitraum
      - Arbeitspaket
-     - Status am 13.12.2026
+     - Status am 16.12.2026
    * - 12.12.2026
      - AP01: Wareneingang und fotografisches Hardwareinventar
      - Fotos vollständig; Detailprüfungen offen
@@ -58,16 +63,22 @@ Die tatsächlichen Aufwände werden erst bei der Durchführung erfasst.
    * - 13.–14.12.2026
      - AP05: Zweiter Fensterkontakt
      - 13.12.2026: aufgebaut, validiert, kompiliert, per OTA installiert und in ESPHome sowie Home Assistant funktional getestet
-   * - 13.–14.12.2026
-     - AP06: SHT31, ESPHome
-     - Geplant
-   * - 13.–14.12.2026
-     - AP08: Früher Schnittstellenprototyp und Wahl des Zustellkanals
-     - Geplant
-   * - 14.–15.12.2026
+   * - 15.12.2026
+     - AP05.1: Architekturwechsel zu zwei ESP32
+     - Beide Knoten einzeln getestet; Pinbelegung vereinheitlicht; gleichzeitiger Sensorbetrieb und zweiter Anschlussaufbau offen
+   * - 15.–16.12.2026
+     - AP06: Zwei SHT31, ESPHome
+     - Firmware auf beiden Geräten installiert; sechs Entitäten in Home Assistant erkannt. Anschluss, I2C-Scan und Messwerttests am 16.12. geplant
+   * - Ab 15.12.2026
+     - AP08: Schnittstellenprototyp und Wahl des Zustellkanals
+     - Offen; nach Firmwarebereitstellung als Nächstes
+   * - Ab 15.12.2026
      - AP07: Home Assistant, Dashboard und Automationen
-     - Geplant
-   * - 14.–16.12.2026
+     - Digital Twin als Teilpaket begonnen; Dashboard und Automationen offen
+   * - 15.–16.12.2026
+     - AP07.1: Digital Twin (Floorplan 3D)
+     - Kartenexport, Modell v0.5 und Import bestätigt; sechs Sensorzuordnungen sichtbar; Living-Room-Livetest erfolgreich (Eigenbestätigung), weiterer Test offen
+   * - Ab 15.12.2026
      - AP08: Eigene Softwareintegration und Fehlerbehandlung
      - Geplant
    * - 16.–17.12.2026
@@ -539,7 +550,7 @@ Deployment und Funktionsnachweis
 Nach dem Start von Docker Desktop habe ich die Linux-Container-Umgebung
 überprüft. Beide Images wurden mit ``docker compose pull`` erfolgreich
 heruntergeladen. Anschliessend waren die beiden Weboberflächen erreichbar.
-Die Screenshots belegen den ersten Start vor der Einrichtung der Geräte.
+Die Erststarts wurden während der Einrichtung kontrolliert.
 Die anschliessende Kontrolle mit ``docker compose ps`` bestätigt, dass
 beide Container laufen. ESPHome wechselte von ``health: starting``
 zu ``healthy``; für Home Assistant wurde der Status ``Up`` ausgegeben.
@@ -552,20 +563,6 @@ Die installierten Versionen wurden direkt in den Containern ermittelt.
    2026.12.2
    PS> docker compose exec esphome esphome version
    Version: 2026.11.3
-
-.. figure:: ../../../_static/img/sem4/iot/Smart_Window/03_arbeitsumgebung/homeassistant_erststart.png
-   :alt: Home Assistant Willkommensseite nach dem ersten Containerstart
-   :width: 90%
-   :align: center
-
-   Home Assistant – Ersteinrichtung unter localhost:8123 erreichbar.
-
-.. figure:: ../../../_static/img/sem4/iot/Smart_Window/03_arbeitsumgebung/esphome_erststart.png
-   :alt: ESPHome Device Builder mit leerem Geräteverzeichnis
-   :width: 90%
-   :align: center
-
-   ESPHome Device Builder – Weboberfläche unter localhost:6052 erreichbar.
 
 .. list-table:: Vorprüfung des Deployments (12.12.2026)
    :header-rows: 1
@@ -621,13 +618,6 @@ sind die Schweiz, CHF, metrische Einheiten (Celsius) und mitteleuropäische
 Zeit sichtbar. Die Compose-Zeitzone lautet ``Europe/Zurich``. Die genaue
 IANA-Zeitzone in Home Assistant wurde nicht separat per API geprüft.
 Die Zeiteinstellungen sind für die spätere Abendautomatisierung relevant.
-
-.. figure:: ../../../_static/img/sem4/iot/Smart_Window/03_arbeitsumgebung/homeassistant_region.png
-   :alt: Regionale Einstellungen mit mitteleuropäischer Zeit, metrischen Einheiten und CHF
-   :width: 60%
-   :align: center
-
-   Ausschnitt der regionalen Systemeinstellungen ohne Standortkarte.
 
 ESPHome-Grundkonfiguration (AP02.4)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -739,14 +729,6 @@ sensiblen Zeilen der tatsächlichen PowerShell-Ausgabe.
    * - WLAN
      - Mindestens WPA2; Zugangsdaten über Secrets
 
-.. figure:: ../../../_static/img/sem4/iot/Smart_Window/04_esphome/smart_window_konfiguration_offline.png
-   :alt: Smart Window im ESPHome Device Builder mit Status Offline
-   :width: 90%
-   :align: center
-
-   Die Konfigurationsdatei wird im Device Builder erkannt. Der Status
-   Offline ist vor der ersten Firmwareinstallation erwartungsgemäss.
-
 .. list-table:: Vorprüfung der Firmwarekonfiguration (12.12.2026)
    :header-rows: 1
    :widths: 37 43 20
@@ -853,20 +835,6 @@ Deshalb verwende ich ESPHome Web im Browser und installiere die bereits
 kompilierte Factory-Datei über die serielle USB-Verbindung. Eine generische
 Ersteinrichtungsfirmware oder zusätzliche USB-Durchreichung ist nicht nötig.
 
-.. figure:: ../../../_static/img/sem4/iot/Smart_Window/04_esphome/esphome_web_connected.png
-   :alt: ESPHome Web zeigt Verbunden
-   :width: 90%
-   :align: center
-
-   Serielle Verbindung zwischen Browser und FireBeetle.
-
-
-.. figure:: ../../../_static/img/sem4/iot/Smart_Window/04_esphome/esphome_web_factory_image.png
-   :alt: Auswahl der Factory-Binärdatei
-   :width: 90%
-   :align: center
-
-   Auswahl der selbst kompilierten Datei firmware.factory.bin.
 
 
 .. figure:: ../../../_static/img/sem4/iot/Smart_Window/04_esphome/esphome_web_installation_success.png
@@ -940,13 +908,6 @@ sind, enthält das Gerät erwartungsgemäss noch keine Entitäten.
 Home Assistant kommuniziert direkt mit dem ESP32; der Device Builder
 ist für Entwicklung, Updates und Diagnose zuständig.
 
-.. figure:: ../../../_static/img/sem4/iot/Smart_Window/04_esphome/homeassistant_esphome_kitchen.png
-   :alt: Smart Window der Area Kitchen zugeordnet
-   :width: 90%
-   :align: center
-
-   Gerätezuordnung bei der Einrichtung der ESPHome-Integration.
-
 
 .. figure:: ../../../_static/img/sem4/iot/Smart_Window/04_esphome/homeassistant_smart_window_device.png
    :alt: Registriertes Smart-Window-Gerät ohne Entitäten
@@ -1011,13 +972,6 @@ der vollständigen Wiederanbindung an Home Assistant.
 
    Erster erfolgreicher verschlüsselter OTA-Upload.
 
-
-.. figure:: ../../../_static/img/sem4/iot/Smart_Window/04_esphome/esphome_ota_update_repeat.png
-   :alt: Erneuter verschlüsselter OTA-Upload mit Erfolgsmeldung
-   :width: 90%
-   :align: center
-
-   Wiederholung des OTA-Tests; erfolgreiche Übertragung erneut bestätigt.
 
 Anschliessend bestätigte ich den Test der separaten USB-Stromversorgung
 als erfolgreich. Die erneute OTA-Übertragung belegt die Netzwerkerreichbarkeit
@@ -1175,20 +1129,6 @@ Für diesen Tischaufbau waren weder Löten noch WAGO-Klemmen erforderlich.
      - Reedkontakt
      - Linke Minus-Schiene
 
-.. figure:: ../../../_static/img/sem4/iot/Smart_Window/02_hardwareaufbau/breadboard_initial_wiring.png
-   :alt: FireBeetle und Breadboard mit roten, schwarzen und gelben Jumperkabeln
-   :width: 460px
-   :align: center
-
-   Erster Aufbau der Versorgungs- und Signalleitungen.
-
-.. figure:: ../../../_static/img/sem4/iot/Smart_Window/02_hardwareaufbau/breadboard_pullup_resistor.png
-   :alt: Eingesetzter Pull-up-Widerstand am Breadboard
-   :width: 340px
-   :align: center
-
-   10-kOhm-Pull-up zwischen Plus-Schiene und Signalknoten.
-
 .. figure:: ../../../_static/img/sem4/iot/Smart_Window/02_hardwareaufbau/breadboard_window_contact_1.png
    :alt: Breadboard mit Widerstand und angeschlossenem Reedkontakt
    :width: 85%
@@ -1279,14 +1219,6 @@ Die Firmware umfasste 744'432 Bytes, komprimiert 518'783 Bytes; die
 
    docker compose exec esphome esphome upload /config/smart-window.yaml --device <ESP32-IP>
 
-.. figure:: ../../../_static/img/sem4/iot/Smart_Window/04_esphome/esphome_ota_window_contact_1.png
-   :alt: Erfolgreiches verschlüsseltes OTA-Update der ersten Sensorfirmware
-   :width: 95%
-   :align: center
-
-   Dritter erfolgreicher OTA-Upload, erstmals mit funktionaler Erweiterung.
-   Lokale IP-Adresse im Screenshot anonymisiert.
-
 Praktischer Magnettest (13.12.2026)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -1309,18 +1241,6 @@ Der Funktionstest des ersten Kontakts in ESPHome war erfolgreich.
    'Window Contact 1': >> ON
    'Window Contact 1': >> OFF
    'Window Contact 1': >> ON
-
-.. figure:: ../../../_static/img/sem4/iot/Smart_Window/04_esphome/window_contact_1_log_video.png
-   :alt: Standbild des Videonachweises mit wiederholten OFF- und ON-Meldungen
-   :width: 85%
-   :align: center
-
-   Ausschnitt aus dem eigenen Testvideo mit den erkannten Zustandswechseln.
-
-.. TODO: Nach dem Upload des eigenen Videos folgende Direktive mit der
-   tatsächlichen YouTube-ID aktivieren (Sphinx-YouTube-Erweiterung erforderlich):
-
-   .. youtube:: YOUTUBEID
 
 Home-Assistant-Funktionstest (13.12.2026)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1635,6 +1555,684 @@ ihre genaue Ursache ist anhand des Screenshots allein nicht nachweisbar.
 AP05 ist funktional abgeschlossen. Die formellen Abnahmetests bleiben
 bis zur vollständigen Durchführung offen.
 
+AP05.1 – Architekturwechsel zu zwei Sensorknoten (15.12.2026)
+------------------------------------------------------------
+
+Die beiden Kontakte funktionierten im bisherigen Tischaufbau an einem
+ESP32. Aufgrund der getrennten Fensterpositionen und der kurzen Leitungen
+wechsle ich nun auf die im Konzept vorgesehene Variante B. Jeder FireBeetle
+erhält einen eigenen Reedkontakt und später einen eigenen SHT31. Die
+bisherigen Tests bleiben als historische Entwicklungsnachweise erhalten.
+Die zwei Netzteile und zwei ESP32 sind vorhanden; ein zweites Breadboard
+oder eine gleichwertige lötfreie Anschlusslösung sowie ein zweites
+geeignetes USB-Kabel sind für den getrennten Dauerbetrieb zu prüfen.
+
+.. figure:: ../../../_static/img/sem4/iot/Smart_Window/04_esphome/ap05_1_architektur_gpio25.png
+   :alt: Zwei unabhängige ESP32 mit je einem Fensterkontakt und geplantem SHT31
+   :width: 95%
+   :align: center
+
+   Aktualisierte Zielarchitektur nach der Fehlerbehebung; beide SHT31 noch geplant.
+
+Umstellung von Smart Window 01
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Ich startete die bestehende Docker-Umgebung mit unveränderten Image-Tags
+und bestätigte einen sauberen Git-Arbeitsbaum. Der Commit und Push von
+v0.7 wurden am 13.12.2026 bestätigt. Den zweiten Kontakt entfernte ich
+vom ersten Board; der erste Kontakt mit externem 10-kOhm-Pull-up an GPIO25
+bleibt erhalten. Die YAML-Datei und der Hostname wurden auf
+``smart-window-01`` umbenannt, der Anzeigename auf Smart Window 01.
+Der bisherige Schlüsselwert bleibt erhalten; nur sein Secret-Name
+lautet jetzt ``api_encryption_key_01``. Die Validierung war erfolgreich.
+
+.. code-block:: powershell
+
+   git mv esphome/smart-window.yaml esphome/smart-window-01.yaml
+   Copy-Item esphome/smart-window-01.yaml data/esphome/smart-window-01.yaml -Force
+   Copy-Item esphome/secrets.yaml data/esphome/secrets.yaml -Force
+   docker compose exec esphome esphome config /config/smart-window-01.yaml
+   docker compose exec esphome esphome compile /config/smart-window-01.yaml
+   docker compose exec esphome esphome upload /config/smart-window-01.yaml --device <bisherige-IP>
+
+Die bisherige Laufzeit-YAML wurde für die neue Konfiguration umbenannt;
+Validierung und Build liefen unter dem neuen Pfad. Der Build vom
+15.12.2026, 19:58:49 +0100 meldete 44'020 von 180'736 Bytes RAM (24.4 %)
+und 744'327 von 1'835'008 Bytes Flash (40.6 %). Der fünfte verschlüsselte
+OTA-Upload war erfolgreich: 744'448 Bytes Firmware, 518'780 Bytes
+komprimiert, 4.29 s Übertragung und 4.76 s Gesamtdauer, 100 %, OTA 2.
+In Home Assistant ist Smart Window 01 in Kitchen mit genau einem Sensor
+sichtbar. Das Aktivitätsprotokoll zeigt wiederholte Open-/Closed-Wechsel
+am 15.12.2026 um 20:14:14–20:14:16. Der alte zweite Sensor ist in der
+Geräteansicht nicht mehr vorhanden; die Integration trägt noch den alten
+Titel Smart Window. Ein direkter mDNS-Laufzeitnachweis steht aus.
+
+.. figure:: ../../../_static/img/sem4/iot/Smart_Window/04_esphome/homeassistant_smart_window_01_test.png
+   :alt: Smart Window 01 mit einem Fensterkontakt und wiederholten Zustandswechseln
+   :width: 95%
+   :align: center
+
+   Home-Assistant-Test nach der Umstellung; MAC-Adresse anonymisiert, Benutzername ausgeschnitten.
+
+Smart Window 02 – Schlüsselgenerierung vorbereiten
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Für ``smart-window-02.yaml`` sind der Hostname ``smart-window-02``,
+der Anzeigename Smart Window 02, zunächst GPIO26 (Window Contact 2) und ein
+individueller API-/OTA-Schlüssel vorgesehen. Der erste Versuch, den
+Schlüssel zu erzeugen, scheiterte: Die Befehle wurden in umgekehrter
+Reihenfolge ausgeführt und PowerShell befand sich im Benutzerverzeichnis
+statt im Repository. Es wurde laut Fehlerausgabe kein neuer Schlüssel
+in die Datei geschrieben. Zur Korrektur wechsle ich zunächst in das
+Projektverzeichnis und prüfe die Existenz der privaten Secrets-Datei.
+
+.. code-block:: powershell
+
+   Set-Location "$HOME\Desktop\smart-window"
+   Test-Path esphome/secrets.yaml
+
+Bei ``True`` führe ich folgenden Block vollständig in der angegebenen
+Reihenfolge aus. Er erzeugt 32 kryptografisch zufällige Bytes und kodiert
+sie als Base64. Ein vorhandener Eintrag wird nicht überschrieben oder
+verdoppelt; ein vorhandener Wert muss gegebenenfalls separat geprüft werden.
+Der tatsächliche Schlüssel wird weder ausgegeben noch dokumentiert.
+
+.. code-block:: powershell
+
+   & {
+       $path = "esphome/secrets.yaml"
+
+       if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+           throw "Secrets file not found."
+       }
+
+       if (Select-String -LiteralPath $path -Pattern '^\s*api_encryption_key_02\s*:' -Quiet) {
+           Write-Host "Key 02 already exists. No changes made."
+           return
+       }
+
+       $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+
+       try {
+           $bytes = New-Object byte[] 32
+           $rng.GetBytes($bytes)
+           $key = [Convert]::ToBase64String($bytes)
+
+           Add-Content -LiteralPath $path -Value "`napi_encryption_key_02: `"$key`"" -ErrorAction Stop
+
+           Write-Host "API encryption key 02 successfully created." -ForegroundColor Green
+       }
+       finally {
+           $rng.Dispose()
+       }
+   }
+
+Die erwartete Erfolgsmeldung lautet ``API encryption key 02 successfully created.``
+Eine separate Ausgabe des Generators liegt nicht vor. Die anschliessende
+Validierung der Konfiguration mit der neuen Secret-Referenz war erfolgreich.
+Damit ist die Auflösung der Referenz belegt, nicht die unabhängige
+Überprüfung des Schlüsselwerts. Die privaten Secrets bleiben ausgeschlossen;
+der Platzhalter in ``secrets.example.yaml`` ist vor dem Commit zu kontrollieren.
+
+Smart Window 02 – Erstinstallation und Integration
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Nach der Synchronisierung wurde die zweite Konfiguration validiert und
+kompiliert. Der Build vom 15.12.2026, 20:30:48 +0100 meldete 44'020 Bytes
+RAM (24.4 %) und 744'327 Bytes Flash (40.6 %). Die Factory-Datei wurde
+über ESPHome Web per USB installiert; die erfolgreiche Installation
+wurde bestätigt. Beide Boards waren danach gleichzeitig online. Smart
+Window 02 wurde als separates Gerät mit einer Entität in Home Assistant
+integriert (Living Room; Smart Window 01: Kitchen).
+
+.. code-block:: powershell
+
+   Copy-Item esphome/smart-window-02.yaml data/esphome/smart-window-02.yaml -Force
+   Copy-Item esphome/secrets.yaml data/esphome/secrets.yaml -Force
+   docker compose exec esphome esphome config /config/smart-window-02.yaml
+   docker compose exec esphome esphome compile /config/smart-window-02.yaml
+   docker compose exec esphome esphome logs /config/smart-window-02.yaml --device smart-window-02.local
+
+Die Factory-Datei befand sich unter
+``data/esphome/.esphome/build/smart-window-02/build/firmware.factory.bin``.
+Die drahtlose Laufzeitprüfung bestätigte den Hostnamen, die mDNS-Auflösung,
+den API-Handshake, Noise-Verschlüsselung und OTA 2 mit erforderlicher
+Verschlüsselung. Das Board war im WLAN auf Kanal 11 verbunden.
+
+.. figure:: ../../../_static/img/sem4/iot/Smart_Window/04_esphome/ap05_1_both_nodes_online.png
+   :alt: Zwei Online-Geräte in ESPHome
+   :width: 60%
+   :align: center
+
+   Beide eigenständigen ESPHome-Geräte gleichzeitig online.
+
+Fehlerdiagnose ERR-02 – Fensterkontakt 2 ohne Zustandswechsel
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Der Fensterkontakt zeigte trotz erfolgreicher Kommunikation dauerhaft
+Closed, auch zeitweise ohne angeschlossenen Sensor. Der erste Verdacht
+betraf die Verdrahtung. Da nur ein MB-102 vorhanden war, verwendete ich
+es nacheinander an beiden Boards. Ich prüfte die Steckpositionen, baute
+versuchsweise ohne Versorgungsschienen auf und korrigierte die Lage des
+10-kOhm-Widerstands. Die bekannte funktionierende Breadboard-Schaltung
+und die Jumperkabel des ersten Boards wurden danach am zweiten Board
+getestet. Der Fehler blieb bestehen.
+
+Die beiden Quell-YAML-Dateien und die bereitgestellte Laufzeitdatei für
+Knoten 02 wurden verglichen. Die sechs erwarteten Unterschiede betrafen
+Gerätenamen, Schlüsselreferenz, Sensorname, Sensor-ID und GPIO. Die
+Laufzeitlogs bestätigten GPIO26, Interrupt-Modus ANY_EDGE und die richtige
+Firmware. Beide Sensoren verwendeten INPUT, inverted: false und eine
+Entprellung von 50 ms. Ohne externen Pull-up ist der Eingang in diesem
+Modus undefiniert. Der Zustand ohne Sensor allein war daher kein
+Defektnachweis. Interner Pull-up und Polling wurden als Diagnoseoptionen
+vorgeschlagen, jedoch nicht als ausgeführte Tests bestätigt.
+
+Lösung und Architekturentscheid: identische GPIO-Belegung
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Da die beiden Knoten nicht mehr denselben ESP32 nutzen, entfällt die
+Notwendigkeit verschiedener Eingänge. Ich änderte bei Smart Window 02
+GPIO26 auf GPIO25/D2 und verwendete die gleiche Pinbelegung wie bei
+Smart Window 01. Die restliche Sensorkonfiguration blieb unverändert.
+Der externe 10-kOhm-Pull-up verbindet das Signal mit 3V3; der Reedkontakt
+schaltet das Signal nach GND. Für beide Knoten gilt damit:
+
+.. code-block:: yaml
+
+   pin:
+     number: GPIO25
+     mode: INPUT
+     inverted: false
+   filters:
+     - delayed_on_off: 50ms
+
+Die Änderung wurde im Quellverzeichnis vorgenommen. Die vorgesehenen
+Befehle zur Bereitstellung und kombinierten Aktualisierung lauten:
+
+.. code-block:: powershell
+
+   Copy-Item esphome/smart-window-02.yaml data/esphome/smart-window-02.yaml -Force
+   docker compose exec esphome esphome run /config/smart-window-02.yaml --device smart-window-02.local
+
+Der neue Firmware-Build ist durch die Geräteansicht nachgewiesen
+(21:38:24 +0100). Das vollständige Übertragungsprotokoll des Updates
+liegt nicht vor; Upload-Dauer und Übertragungsdetails werden nicht
+als Messwerte übernommen. Die Live-Konsole vom 15.12.2026 zeigt sieben
+abwechselnde ON-/OFF-Meldungen zwischen 21:40:26.415 und 21:40:28.316.
+Home Assistant zeigt die passenden Open-/Closed-Wechsel und zuletzt Open.
+Der Einzeltest ist bestanden. Die Änderung löste das beobachtete Problem;
+ob GPIO26 selbst defekt war oder ein Anschluss-/Kontaktproblem bestand,
+wurde nicht separat elektrisch nachgewiesen.
+
+.. figure:: ../../../_static/img/sem4/iot/Smart_Window/04_esphome/ap05_1_gpio25_ha.png
+   :alt: Smart Window 02 mit Open-Closed-Aktivität
+   :width: 95%
+   :align: center
+
+   Home Assistant: neuer Firmware-Build und erfolgreiche Zustandswechsel; MAC-Adresse abgedeckt.
+
+Fotografischer Nachweis beider FireBeetle
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Am 15.12.2026 dokumentierte ich beide vorhandenen FireBeetle ESP32-E
+zusammen mit dem MB-102-Breadboard. Die Aufnahme entstand nach dem
+bestätigten Funktionstest von Smart Window 02 mit GPIO25/D2. Sie zeigt
+beide Boards, ein Breadboard, die Steckleitungen und einen USB-Anschluss.
+Für die Einzeltests wurde der funktionierende Schaltkreis jeweils nur an
+einem Board verwendet. Die Aufnahme belegt den vorhandenen Hardwarebestand,
+nicht den gleichzeitigen Sensorbetrieb oder eine endgültige Montage.
+
+.. figure:: ../../../_static/img/sem4/iot/Smart_Window/02_hardwareaufbau/ap05_1_beide_firebeetle_20261215.jpg
+   :alt: Zwei FireBeetle ESP32-E neben einem MB-102-Breadboard
+   :width: 95%
+   :align: center
+
+   Beide FireBeetle im provisorischen Tischaufbau am 15.12.2026, ca. 21:44 Uhr.
+   Für den getrennten Dauerbetrieb fehlt noch ein zweiter Anschlussaufbau.
+
+Der Wechsel auf ein symmetrisches Design reduziert die Anzahl unterschiedlicher
+Verdrahtungen und erleichtert den Aufbau eines weiteren Knotens. GPIO21
+und GPIO22 bleiben auf beiden Boards für die geplante SHT31-Anbindung
+reserviert. Eine separate Stromversorgung von Knoten 02, der gleichzeitige
+Funktionstest beider vollständigen Sensorknoten und die elektrische
+Detailprüfung bleiben offen. Ein zweites Breadboard oder eine geeignete
+lötfreie Alternative ist noch erforderlich. Die beiden Einzeltests
+ersetzen die gemeinsame Abnahme nicht.
+
+AP05.1: Beide Einzeltests bestanden. Der gemeinsame Sensorbetrieb,
+die separate Stromversorgung von Knoten 02 und der zweite Anschlussaufbau
+bleiben offen.
+
+AP06 – Integration der beiden SHT31
+------------------------------------
+
+Am 15.12.2026 habe ich die Sensoranschlüsse fotografiert. Die vier
+Aderendhülsen des SHT31 passen nicht ohne Kraft in das vorhandene MB-102.
+Die WAGO 221-412 ist mit den kurzen vorhandenen Dupont-Stiften nicht als
+zuverlässiger Adapter vorgesehen. Deshalb ist die Vorbereitung der Firmware
+von der mechanischen Montage getrennt. Für den 16.12.2026 plane ich
+geeignete gelötete Adapterleitungen mit einzeln isolierten Verbindungen,
+Zugentlastung und passenden Steckenden. Die Lötarbeiten erfolgen bei
+vollständig getrennter Stromversorgung, nicht am unter Spannung stehenden
+Board; vor dem Einschalten werden Kurzschlüsse und Polarität kontrolliert.
+Ein zweiter Anschlussaufbau bleibt für den Parallelbetrieb erforderlich.
+Die Lötverbindungen und Messungen sind noch nicht ausgeführt.
+
+.. figure:: ../../../_static/img/sem4/iot/Smart_Window/04_esphome/ap06_sht31_aderendhuelsen.jpg
+   :alt: Originalaufnahme der vier Sensoradern mit Aderendhülsen
+   :width: 55%
+   :align: center
+
+   SHT31-Kabel mit roten, schwarzen, grünen und gelben Adern;
+   die roten Hülsen kennzeichnen nicht die elektrische Funktion.
+
+.. list-table:: SHT31-Anschluss für beide Sensorknoten
+   :header-rows: 1
+   :widths: 25 25 25 25
+
+   * - Sensorader
+     - Adapterleitung
+     - Signal
+     - FireBeetle
+   * - Rot
+     - Violett
+     - 3,3 V
+     - R2 / 3V3
+   * - Schwarz
+     - Grau
+     - GND
+     - R3 / GND
+   * - Grün
+     - Grün
+     - SDA
+     - L10 / GPIO21
+   * - Gelb
+     - Blau
+     - SCL
+     - L9 / GPIO22
+
+.. figure:: ../../../_static/img/sem4/iot/Smart_Window/04_esphome/ap06_schaltplan.svg
+   :alt: Elektrischer Schaltplan mit GPIO25, GPIO21, GPIO22, 3V3 und GND
+   :width: 100%
+   :align: center
+
+   Einheitlicher elektrischer Schaltplan je Sensorknoten (Planung).
+
+Verbindlicher Anschlussplan je Sensorknoten
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Für beide FireBeetle verwende ich dieselbe Verdrahtung. Die bisherige
+Reedkontakt-Schaltung bleibt unverändert. Die vier Adapterleitungen pro
+SHT31 werden auf die vorhandenen Sensoradern gelötet und einzeln isoliert.
+Die freien Male-Steckenden dienen als Anschluss am Board bzw. Breadboard.
+Die Datenleitungen gehen direkt zum FireBeetle; dadurch sind keine weiteren
+Jumper oder Signalreihen notwendig. Dies ersetzt den früheren Entwurf mit
+zusätzlichen Steckreihen a20/b20 und a25/b25. Weiss bleibt als Reserve.
+
+.. list-table:: Steckplätze und Leitungen – identisch für 01 und 02
+   :header-rows: 1
+   :widths: 30 34 36
+
+   * - Leitung / Bauteil
+     - FireBeetle bzw. Ausgangspunkt
+     - Ziel
+   * - Rot (Jumper)
+     - R2 / 3V3
+     - Linke Plus-Schiene
+   * - Schwarz (Jumper)
+     - R3 / GND
+     - Linke Minus-Schiene
+   * - Gelb (Jumper Fensterkontakt)
+     - L16 / GPIO25 / D2
+     - a10
+   * - 10-kOhm-Widerstand
+     - Linke Plus-Schiene
+     - b10
+   * - Reedkontakt, kurze graue Ader
+     - Reedkontakt
+     - c10
+   * - Reedkontakt, lange graue Ader
+     - Reedkontakt
+     - Linke Minus-Schiene
+   * - SHT31 Rot → Violett
+     - SHT31 VCC
+     - Freies Loch der versorgten linken Plus-Schiene
+   * - SHT31 Schwarz → Grau
+     - SHT31 GND
+     - Freies Loch der versorgten linken Minus-Schiene
+   * - SHT31 Grün → Grün
+     - SHT31 SDA
+     - L10 / GPIO21 / SDA (direkt)
+   * - SHT31 Gelb → Blau
+     - SHT31 SCL
+     - L9 / GPIO22 / SCL (direkt)
+
+.. figure:: ../../../_static/img/sem4/iot/Smart_Window/04_esphome/ap06_steckplan.svg
+   :alt: Nummerierte FireBeetle-Buchsen und MB-102-Steckplätze für SHT31 und Reedkontakt
+   :width: 100%
+   :align: center
+
+   Steckplatzplan je Sensorknoten; farbige Punkte markieren die Anschlüsse.
+   Die Tabelle legt die Verbindungen fest. Die äusseren Schienen
+   sind in der Orientierung des bisherigen Breadboard-Plans dargestellt.
+
+Die Steckplatznummern L/R gelten in Draufsicht mit USB-C oben und Antenne
+unten. Die Platinenbeschriftung ist massgebend. Die Versorgungsschienen
+müssen jeweils denselben elektrisch zusammenhängenden Abschnitt nutzen;
+freie Löcher für Violett und Grau sind entsprechend zu wählen. Die beiden
+Boards dürfen nicht über Versorgungsschienen verbunden werden. Falls ein
+zweites Breadboard noch fehlt, erfolgen die Tests nacheinander. Für die
+endgültige Installation ist ein eigener Anschlussaufbau je Knoten nötig.
+
+Firmware und bereitgestellte Sensorentitäten
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+In beiden Quelldateien ``esphome/smart-window-01.yaml`` und
+``esphome/smart-window-02.yaml`` wurde derselbe I2C- und SHT31-Abschnitt
+ergänzt. Die Geräteidentitäten, separaten API-Schlüsselreferenzen,
+OTA-Einstellungen und GPIO25-Fensterkontakte bleiben erhalten. Die
+Adresse 0x44 ist bis zum echten Startscan ein Sollwert.
+
+.. code-block:: yaml
+
+   i2c:
+     sda: GPIO21
+     scl: GPIO22
+     scan: true
+     frequency: 50kHz
+
+   sensor:
+     - platform: sht3xd
+       address: 0x44
+       temperature:
+         name: "Temperature"
+         id: room_temperature
+       humidity:
+         name: "Humidity"
+         id: room_humidity
+       update_interval: 30s
+
+Am 15.12.2026 wurde die erweiterte Firmware auf beiden Geräten
+installiert. Die Bereitstellung der erweiterten Firmware ist durch den gemeldeten
+Update-Stand und die neuen Entitäten in Home Assistant funktional
+nachgewiesen. Die vollständigen Build- und OTA-Übertragungsprotokolle
+(RAM, Flash, Dauer) liegen für diese beiden Builds nicht vor. Der
+wiederkehrende Ablauf ist in :doc:`Entwickler_Workflows` dokumentiert.
+
+.. figure:: ../../../_static/img/sem4/iot/Smart_Window/04_esphome/ap06_ha_sechs_entitaeten.png
+   :alt: ESPHome-Integration mit zwei Geräten und je drei Entitäten
+   :width: 75%
+   :align: center
+
+   Home Assistant am 15.12.2026: zwei Geräte, sechs Entitäten.
+   Ausschnitt der Gesamtübersicht ohne Benutzerleiste.
+
+.. list-table:: Nachgewiesener Firmware- und Integrationsstand
+   :header-rows: 1
+   :widths: 38 31 31
+
+   * - Merkmal
+     - Smart Window 01
+     - Smart Window 02
+   * - Bereich
+     - Kitchen
+     - Living Room
+   * - Entitäten laut Übersicht
+     - 3
+     - 3
+   * - Fensterkontakt
+     - Window Contact 1
+     - Window Contact 2
+   * - Neue Sensoren (Firmware)
+     - Temperature / Humidity
+     - Temperature / Humidity
+   * - SHT31-Messwertprüfung
+     - Unknown im Geräte-Screenshot
+     - Noch nicht geprüft
+
+Die Gerätedetailansicht von Knoten 01 zeigt ESPHome 2026.11.3,
+Firmware-Build vom 15.12.2026 um 22:19:40 Uhr (+0100), und beide neuen
+Messgrössen als Unknown. Der SHT31 ist noch nicht angeschlossen; das
+ist daher ein erwarteter Zwischenstand und kein gültiger Messwert.
+Die Detailansicht wird nicht zusätzlich eingebunden, da die
+Gesamtübersicht den Entitätenstand bereits belegt. Für den Abschluss
+ist ein gemeinsamer Dashboard-Nachweis mit echten Messwerten vorgesehen.
+
+Inbetriebnahme am 16.12.2026 (geplant)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+#. USB und gegebenenfalls Batterie vollständig trennen; die Sensoradern
+   beider Exemplare mit der dokumentierten Belegung vergleichen.
+#. Die Adapterleitungen spannungslos herstellen, jede Lötstelle einzeln
+   mit Schrumpfschlauch isolieren und Zugentlastung vorsehen. Keine
+   Lötarbeiten an den eingesteckten Boards durchführen.
+#. Den Reedkontakt unverändert lassen und den SHT31 gemäss Steckplan
+   anschliessen. 3V3/GND, getrennte SDA/SCL-Leitungen und Kurzschlussfreiheit
+   kontrollieren; wenn möglich mit Multimeter prüfen.
+#. Das jeweilige Board erst danach mit USB versorgen bzw. neu starten.
+   Ein erneuter Build oder OTA-Upload ist bei unveränderter Konfiguration
+   nicht erforderlich, da die Firmware bereits installiert ist.
+#. In der Laufzeitkonsole den I2C-Startscan kontrollieren. Erwartet wird
+   0x44. Bei fehlender Erkennung zuerst Versorgung, SDA/SCL und geeignete
+   I2C-Pull-ups nach 3V3 prüfen; nicht blind andere Pins ausprobieren.
+#. In Home Assistant plausible Temperatur- und Feuchtigkeitswerte sowie
+   wiederholte Aktualisierungen (30 s) beobachten. Den Magnettest mit
+   laufender SHT31-Messung wiederholen. Erst dann den Hardware-Einzeltest
+   als bestanden markieren und den zweiten Knoten gleich aufbauen.
+
+.. code-block:: powershell
+
+   docker compose exec esphome esphome logs /config/smart-window-01.yaml --device smart-window-01.local
+
+.. code-block:: powershell
+
+   docker compose exec esphome esphome logs /config/smart-window-02.yaml --device smart-window-02.local
+
+Die Konsolen werden getrennt geöffnet oder jeweils mit Ctrl+C beendet.
+Der gleichzeitige Test beider vollständigen Knoten, unabhängige
+Stromversorgung, Dauerbetrieb und endgültige Montage bleiben offen.
+
+Übergang zur eigenen Software (AP07/AP08)
+----------------------------------------
+
+Die Datenbasis für die Software ist bereitgestellt. Die Entwicklung
+kann parallel zur noch offenen SHT31-Montage beginnen. ESPHome übernimmt
+Datenerfassung und die verschlüsselte Übertragung; die Anwendungslogik
+wird nicht in die Mikrocontroller-Firmware eingebaut.
+
+Als Nächstes entwickle ich die eigene Python-Komponente im technischen
+Repository unter ``services/`` mit getrennten Modulen für HA-API,
+Regellogik und Meldungszustellung. Ein eigener Docker-Dienst ist geplant.
+Über Home Assistant werden die tatsächlichen Entity-IDs ermittelt und
+Zustandsänderungen gelesen; REST/WebSocket sind die vorgesehenen
+Schnittstellen. Zugangstoken bleiben ausserhalb von Git. Das bestehende
+Konzept der zentral verwalteten Grenzwerte und Warnbedingungen bleibt
+massgebend; die genaue Aufgabenteilung und der Benachrichtigungskanal
+werden beim Schnittstellenprototyp entschieden.
+
+Die nächsten Ergebnisse sind eine testbare Regel- und Ereignisverarbeitung,
+Benachrichtigungen mit Schutz gegen Wiederholungen und ein gemeinsames
+Home-Assistant-Dashboard für Kitchen und Living Room. Unknown und
+Unavailable dürfen nicht als echte Messwerte gewertet werden. Bis zur
+Sensorinbetriebnahme werden Softwaretests mit klar gekennzeichneten
+Testdaten durchgeführt. Die endgültige Integration am Montageort,
+Monitoring, Wiederanbindung und Gesamttests folgen in AP09. Erst nach
+realen Messwerten und dokumentierten Tests gilt die Hardware als fertig.
+
+AP07.1 – Digital Twin: Wohnungsmodell und Sensorzuordnung
+---------------------------------------------------------
+
+Am Abend des 15.12.2026 und in der Nacht zum 16.12.2026 habe ich
+zusätzlich die Machbarkeit einer räumlichen Visualisierung untersucht.
+Kitchen und Living Room bilden einen zusammenhängenden Wohnbereich,
+werden aber durch zwei unabhängige Sensorknoten überwacht. Die
+3D-Visualisierung ist eine Ergänzung zum Smart-Window-Dashboard und
+ersetzt weder die eigene Warnlogik noch die eigentliche Sensorprüfung.
+
+Kartenexport und Modellierung
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Als geometrische Grundlage verwende ich die LiDAR-Karte meines Dreame
+L40 Ultra CE. Mit dem Open-Source-Projekt Dreame Map Exporter habe ich
+in einer separaten Docker-Umgebung die Kartendaten exportiert. Die
+Ausgabe enthielt unter anderem die bereinigte PNG-Karte, eine JSON-
+Zusammenfassung und einen DXF-Grundriss in Millimetern. Die zunächst
+fehlende Python-Abhängigkeit ``mini-racer`` wurde im Exportcontainer
+installiert; die Cloud-Regionsangabe ``eu`` ermöglichte die Anmeldung.
+Der Export war anschliessend erfolgreich. Die private Karte, die
+Cloud-Rohdaten und Zugangsdaten gehören nicht ins Schulrepository.
+
+Die Kartengeometrie wurde in das JSON-Format von Floorplan 3D überführt.
+Die erste Version enthielt unregelmässige LiDAR-Konturen. In den folgenden
+Versionen wurden die Wände begradigt, Räume benannt, der Balkon vom
+Wohnzimmer getrennt und Türen, Durchgänge, Fenster sowie ein kleiner
+Abstellraum ergänzt. Das Modell v0.5 mit acht Bereichen wurde von mir
+visuell bestätigt. Die Abmessungen sind Näherungswerte aus dem Export
+und der manuellen Korrektur, keine bautechnische Vermessung.
+
+Getrennte Testumgebung und Übernahme
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Floorplan 3D v0.13.0 wurde zunächst im separaten Home Assistant
+(TestHome, Port 8097) installiert. Das Originalrepository blieb getrennt.
+Nach erfolgreichem Import der bearbeitbaren JSON-Version v0.5 wurde
+nur die Integration in die Smart-Window-Instanz auf Port 8123 kopiert.
+Der Dreame-Exporter und seine Zugangsdaten werden zur Laufzeit von
+Smart Window nicht benötigt.
+
+.. code-block:: powershell
+
+   Set-Location "$HOME\Desktop\smart-window"
+   New-Item -ItemType Directory -Path "data/homeassistant/custom_components" -Force
+   Copy-Item -Path "$HOME\Desktop\ha-floorplan-3d\custom_components\floorplan_3d" -Destination "data/homeassistant/custom_components/" -Recurse -Force
+   docker compose restart homeassistant
+
+In Home Assistant wurde die Integration über Settings, Devices &
+services und Add integration hinzugefügt. Im Planner wurde über
+Draw by hand und Import die JSON-Datei v0.5 geladen und gespeichert.
+Der erfolgreiche Import ist nachgewiesen. Für die spätere Verwendung
+ist das Modell lokal zu sichern; die Integration speichert den Plan
+in ihrem Home-Assistant-Konfigurationsverzeichnis.
+
+Verknüpfung mit den realen Sensorknoten
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Im Planungseditor werden die Temperatur- und Feuchtigkeitsentitäten
+am Raum ausgewählt. Der Fensterkontakt wird dagegen direkt am
+Fensterobjekt über Contact sensor zugeordnet. Die Option Exterior
+(open = warning) ist bei beiden Fenstern aktiv. Sie dient der
+Visualisierung, nicht der zeitgesteuerten Meldungslogik.
+
+.. list-table:: Zuordnung im digitalen Wohnungsmodell
+   :header-rows: 1
+   :widths: 25 35 40
+
+   * - Messzone
+     - Modellobjekt
+     - Home-Assistant-Entität (Anzeigename)
+   * - Kitchen
+     - Raumtemperatur
+     - Smart Window 01 Temperature
+   * - Kitchen
+     - Raumfeuchtigkeit
+     - Smart Window 01 Humidity
+   * - Kitchen
+     - Aussenfenster
+     - Smart Window 01 Window Contact 1
+   * - Living Room
+     - Raumtemperatur
+     - Smart Window 02 Temperature
+   * - Living Room
+     - Raumfeuchtigkeit
+     - Smart Window 02 Humidity
+   * - Living Room
+     - Fenster zum Balkon
+     - Smart Window 02 Window Contact 2
+
+.. figure:: ../../../_static/img/sem4/iot/Smart_Window/05_digital_twin/ap07_1_kitchen_sensorzuordnung.png
+   :alt: Kitchen mit zugeordneten Temperatur-, Feuchtigkeits- und Fensterkontaktentitäten
+   :width: 40%
+   :align: center
+
+   Kitchen: Raumzuordnung und Fensterkontakt 1 (on / open).
+   Zwei Ausschnitte der eigenen Screenshots vom 16.12.2026.
+
+.. figure:: ../../../_static/img/sem4/iot/Smart_Window/05_digital_twin/ap07_1_living_room_sensorzuordnung.png
+   :alt: Living Room mit zugeordneten Temperatur-, Feuchtigkeits- und Fensterkontaktentitäten
+   :width: 40%
+   :align: center
+
+   Living Room: Raumzuordnung und Fensterkontakt 2 (off / closed).
+   Zwei Ausschnitte der eigenen Screenshots vom 16.12.2026.
+
+Die vier Screenshots wurden zu zwei Nachweisen zusammengefasst und
+auf die Einstellungsfelder begrenzt. Der private Wohnungsgrundriss
+wird nicht veröffentlicht. Beide Fensterzustände werden bereits in
+den Einstellungen angezeigt. Bei allen vier Klimaentitäten steht
+noch not available, da die SHT31 nicht angeschlossen sind. Die
+Area-Zuordnung für Kitchen ist gesetzt; bei Living Room steht noch
+No area. Die Screenshots zeigen ausserdem Not saved. Das Speichern
+aller Zuordnungen ist durch diese Screenshots allein noch nicht belegt.
+Der nachfolgende Funktionstest bestätigt die wirksame Zuordnung des
+Fensterkontakts 2; die Area-Zuordnung und ein erneuter Export des
+gespeicherten Plans sind separat zu überprüfen.
+
+Digital-Twin-Funktionstest (16.12.2026)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Nach der Zuordnung des Fensterkontakts 2 habe ich die 3D-Ansicht in
+Floorplan 3D geöffnet und den realen Reedkontakt von Smart Window 02
+(Living Room) getestet. Gemäss meiner Rückmeldung wurde das Schliessen
+im 3D-Modell sichtbar dargestellt. Den Ablauf habe ich in einem eigenen
+YouTube-Video aufgezeichnet.
+
+Der Test belegt gemäss Eigenbestätigung die durchgängige Funktionskette
+vom Reedkontakt über GPIO25 und ESPHome zur verschlüsselten Native API,
+Home Assistant und zum verknüpften Fensterobjekt in Floorplan 3D.
+Es handelt sich um eine Visualisierung des Sensorzustands, nicht um
+eine motorische Fenstersteuerung. Der Videonachweis wird nach Ergänzung
+der Video-ID eingebunden; er wurde für diesen Zwischenstand noch nicht
+unabhängig ausgewertet.
+
+.. list-table:: Teiltest AP07.1 – Live-Fensterdarstellung
+   :header-rows: 1
+   :widths: 35 40 25
+
+   * - Testgegenstand
+     - Erwartung / Beobachtung
+     - Ergebnis
+   * - Smart Window 02, Living Room
+     - Realen Kontakt betätigen; digitales Fenster schliesst sichtbar.
+     - Bestanden (Eigenbestätigung)
+   * - Smart Window 01, Kitchen
+     - Entsprechende 3D-Zustandsänderung prüfen.
+     - Noch offen
+   * - Temperatur und Luftfeuchtigkeit
+     - Gültige Messwerte beider SHT31 im Modell darstellen.
+     - Noch offen
+
+**Videonachweis:** Eigene Demonstration des Living-Room-Fensterkontakts
+und der 3D-Reaktion. YouTube-ID noch zu ergänzen. Vor der Freigabe
+prüfe ich, ob das Video private Grundriss- oder Kontodaten zeigt.
+
+.. youtube:: z-IsiVhNZ0Q
+
+Offene Abnahme und nächste Schritte
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+* Area-Zuordnung für Living Room und Speicherung aller Zuordnungen
+  kontrollieren. Den gespeicherten Plan als private JSON sichern.
+* Den erfolgreichen Living-Room-Test mit der Video-ID ergänzen;
+  den 3D-Livetest für Kitchen separat durchführen.
+* Nach Anschluss der SHT31 die realen Messwerte in beiden Räumen
+  überprüfen. Gemeinsamer Betrieb und Gesamttest bleiben offen.
+* Die 3D-Karte später im Smart-Window-Dashboard einbinden. Erst dann
+  einen aussagekräftigen abschliessenden, datenschutzgerecht
+  zugeschnittenen oder anonymisierten Gesamtnachweis ergänzen.
+* Eigene Python-Software, zeitgesteuerte Warnungen und interaktive
+  Benachrichtigungen in AP08 weiterentwickeln.
+
 Weitere Realisierung und Testnachweise
 --------------------------------------
 
@@ -1670,7 +2268,7 @@ Vorläufige Einführungsrisiken
      - Funktionsprüfungen dokumentieren; bei Bedarf Multimeter ausleihen, Messlücken ausdrücklich kennzeichnen.
      - Offen
    * - Unbestätigte Pin- und Aderbelegung
-     - Board-Pinplan abgeglichen; beide Kontakte funktionieren. SHT31-Aderbelegung sowie elektrische Messung offen.
+     - Board-Pinplan abgeglichen; beide Kontakte funktionieren. SHT31-Aderbelegung für das fotografierte Exemplar abgeglichen; zweites Exemplar und elektrische Messung offen.
      - Teilweise offen
    * - Unbekannte elektrische Funktion
      - Beide Reedkontakte in ESPHome und Home Assistant erfolgreich; SHT31 und Dauerstabilität schrittweise prüfen.
@@ -1680,6 +2278,9 @@ Vorläufige Einführungsrisiken
      - Teilweise reduziert
    * - Unterschiedliche Quell- und Laufzeitkonfigurationen
      - Änderungen in Git pflegen, vor jedem Build bereitstellen und validieren.
+     - Offen
+   * - Nur ein Breadboard / paralleler Sensorbetrieb
+     - Zweites Breadboard oder geeigneten getrennten Anschlussaufbau bereitstellen; beide Kontakte gleichzeitig und getrennte Versorgung prüfen.
      - Offen
    * - Zeitdruck und eigene Softwareintegration
      - Schnittstellenprototyp frühzeitig durchführen und Aufwand nachführen.
@@ -1707,8 +2308,13 @@ Erfolgsausgabe und der Commit des Schulrepositorys liegen hier nicht vor.
 AP03 ist für den ersten Schaltkreis umgesetzt. AP04 belegt die erfolgreiche
 Firmware-Erweiterung, den verschlüsselten Upload und den wiederholten
 Magnettest in ESPHome sowie den erfolgreichen Funktionstest in Home
-Assistant. AP04 und AP05 sind funktional abgeschlossen. Vier verschlüsselte OTA-Uploads sind insgesamt nachgewiesen. Der Git-Zwischenstand
-ist noch zu sichern. Als Nächstes folgt AP06, die SHT31-Sensorintegration.
+Assistant. AP04 und AP05 sind funktional abgeschlossen. Fünf verschlüsselte OTA-Uploads sind mit vollständigen Übertragungsnachweisen dokumentiert; der neue Firmware-Build von Knoten 02 ist zusätzlich durch Home Assistant nachgewiesen. Der Git-Zwischenstand v0.7 wurde bestätigt. AP05.1: Beide Sensorknoten sind separat funktional getestet und gleichzeitig in Home Assistant integriert. Die GPIO25-Standardisierung hat den Fehler ERR-02 behoben. Der gemeinsame Sensorbetrieb mit zwei Anschlussaufbauten bleibt offen. AP06: Die erweiterte Firmware ist auf beiden Knoten installiert; Home Assistant zeigt sechs Entitäten. Die SHT31-Anschlussplanung steht fest, Montage und Messwerttests folgen. AP07/AP08 beginnen als Nächstes mit eigener Software, Benachrichtigungen und Dashboard; AP09 umfasst die endgültige Montage, Monitoring und Gesamttests.
+AP07.1: Das Wohnungsmodell v0.5 wurde in die Hauptumgebung importiert.
+Sechs Sensorzuordnungen und die beiden angezeigten Fensterzustände sind
+nachgewiesen. Der Living-Room-Fensterkontakt steuert gemäss meiner
+Rückmeldung die 3D-Fensterdarstellung erfolgreich. Der YouTube-Nachweis
+ist vorbereitet; Kitchen-Livetest, Speicherungskontrolle und
+SHT31-Messwerte bleiben offen.
 Die elektrischen Detailprüfungen, weitere Sensorik, Automationen,
 eigene Softwareintegration und Gesamttests sind weiterhin offen. Eine
 Einführung ist noch nicht freigegeben. TofuBox bleibt ein Folgeprojekt.
@@ -1741,3 +2347,20 @@ Quellen und Nachweise
 * Eigener Screenshot der Home-Assistant-Geräteseite mit Sensorzustand und Aktivitätsprotokoll vom 13.12.2026; MAC-Adresse und Benutzername anonymisiert.
 
 * Eigene Hardwareaufnahme, PowerShell-Ausgaben zur Validierung, Kompilierung und zum vierten OTA-Upload sowie Screenshots der ESPHome-Laufzeitprotokolle und der Home-Assistant-Geräteseite vom 13.12.2026 (Netzwerkdaten anonymisiert).
+
+* Eigene PowerShell-Ausgaben und Home-Assistant-Screenshots vom 15.12.2026; Architekturentscheidung, bestätigter Hardwareumbau und fehlgeschlagener erster Schlüsselgenerierungsversuch.
+
+* Eigene YAML-Dateien, PowerShell-Laufzeitprotokolle und Screenshots der beiden Online-Geräte sowie der erfolgreichen GPIO25-Zustandswechsel vom 15.12.2026; eigene Rückmeldungen zu den wiederholten Stecktests.
+
+* Eigene Hardwareaufnahme beider FireBeetle ESP32-E mit gemeinsam genutztem MB-102-Breadboard vom 15.12.2026, ca. 21:44 Uhr (Hardwarebestand, kein paralleler Funktionstest).
+
+* Eigene Aufnahme der SHT31-Aderendhülsen vom 15.12.2026.
+* `Bastelgarage – SHT31 (421574) <https://www.bastelgarage.ch/temperatur/sht31-wetterfester-temperatur-und-feuchtesensor>`_ – Aderbelegung und Betriebsspannung.
+* `ESPHome – SHT3X-D <https://esphome.io/components/sensor/sht3xd/>`_ und `I2C-Bus <https://esphome.io/components/i2c/>`_ – Firmwareparameter.
+
+* Eigene Home-Assistant-Gesamtübersicht und Gerätedetailansicht vom 15.12.2026, ca. 22:38 Uhr: sechs Entitäten; Temperatur und Luftfeuchtigkeit von Knoten 01 noch Unknown. Nur die Gesamtübersicht ist abgebildet.
+
+* `Dreame Map Exporter <https://github.com/herculesggimenes/dreame-map-exporter>`_ – verwendetes Exportwerkzeug.
+* `Floorplan 3D <https://github.com/Rafail-Mathiou/ha-floorplan-3d>`_ – verwendete Integration v0.13.0 und JSON-Import.
+* Eigene Konsolenausgaben zum Kartenexport, bestätigtes Modell v0.5 und vier eigene Screenshots der Sensorzuordnung vom 16.12.2026, ca. 00:29–00:30 Uhr (MEZ); nur zugeschnittene Einstellungsfelder veröffentlicht.
+* Eigene Rückmeldung zum erfolgreichen 3D-Fensterschliesstest von Smart Window 02 vom 16.12.2026; eigenes YouTube-Video gemeldet, Video-ID und unabhängige Sichtung noch ausstehend.
