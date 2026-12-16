@@ -1,0 +1,104 @@
+title: Smart Window
+views:
+  - title: Home
+    path: home
+    icon: mdi:home-analytics
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        column_span: 3
+        cards:
+          - type: markdown
+            content: |
+              <table role="presentation">
+                <tr>
+                  <td>
+                    <img src="/local/smart-window/tofu_smart_window_logo.jpg" width="240" alt="Smart Window">
+                  </td>
+                  <td>
+                    <h1>Smart Window</h1>
+                    <h3>Intelligent Window &amp; Climate Monitoring</h3>
+                    <p>IoT Project · Home Assistant</p>
+                  </td>
+                </tr>
+              </table>
+            grid_options:
+              columns: full
+              rows: auto
+
+          - type: heading
+            heading: Digital Twin
+            heading_style: title
+            icon: mdi:floor-plan
+
+          - type: custom:floorplan-3d-card
+            height: 480
+            view: auto
+            controls: true
+            grid_options:
+              columns: full
+              rows: auto
+
+      - type: grid
+        cards:
+          - type: markdown
+            title: Kitchen
+            content: |
+              {% set d = device_id('Smart Window 01') %}
+              {% if d %}
+              {% set sensors = expand(device_entities(d)) %}
+              **Smart Window 01**
+
+              | Sensor | Status |
+              | :--- | ---: |
+              {% for kind, label in [('window', 'Window'), ('temperature', 'Temperature'), ('humidity', 'Humidity')] -%}
+              {% set s = sensors | selectattr('attributes.device_class', 'defined') | selectattr('attributes.device_class', 'eq', kind) | first | default(none) -%}
+              | {{ label }} | {% if s is none or s.state in ['unknown', 'unavailable'] %}—{% elif kind == 'window' %}{{ '🟠 Open' if s.state == 'on' else '🟢 Closed' }}{% else %}{{ s.state }} {{ s.attributes.unit_of_measurement | default('') }}{% endif %} |
+              {% endfor %}
+              {% else %}
+              Device not found.
+              {% endif %}
+            grid_options:
+              columns: full
+              rows: auto
+
+      - type: grid
+        cards:
+          - type: markdown
+            title: Living Room
+            content: |
+              {% set d = device_id('Smart Window 02') %}
+              {% if d %}
+              {% set sensors = expand(device_entities(d)) %}
+              **Smart Window 02**
+
+              | Sensor | Status |
+              | :--- | ---: |
+              {% for kind, label in [('window', 'Window'), ('temperature', 'Temperature'), ('humidity', 'Humidity')] -%}
+              {% set s = sensors | selectattr('attributes.device_class', 'defined') | selectattr('attributes.device_class', 'eq', kind) | first | default(none) -%}
+              | {{ label }} | {% if s is none or s.state in ['unknown', 'unavailable'] %}—{% elif kind == 'window' %}{{ '🟠 Open' if s.state == 'on' else '🟢 Closed' }}{% else %}{{ s.state }} {{ s.attributes.unit_of_measurement | default('') }}{% endif %} |
+              {% endfor %}
+              {% else %}
+              Device not found.
+              {% endif %}
+            grid_options:
+              columns: full
+              rows: auto
+
+      - type: grid
+        cards:
+          - type: markdown
+            title: Night Monitoring
+            content: |
+              | Setting | Value |
+              | :--- | ---: |
+              | Temperature monitoring | 21:00 |
+              | Window reminder | 23:00 |
+              | Min. / Critical | 22 / 19 °C |
+              | Device outage | 10 min |
+
+              🔧 Python service pending.
+            grid_options:
+              columns: full
+              rows: auto

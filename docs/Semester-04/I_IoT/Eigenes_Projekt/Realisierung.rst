@@ -1,11 +1,17 @@
 Realisierungsbericht – Smart Window
 ===================================
 
+.. image:: ../../../_static/img/sem4/iot/Smart_Window/tofu_smart_window_logo.jpg
+   :alt: Smart Window – Projektlogo
+   :width: 300px
+   :align: center
+
 :Autor: Haiko Nuding
+:Logo-Design: Caroline Hodel
 :Modul: IoT – Semester 04
 :Datum: 16.12.2026
-:Version: 0.7.9
-:Status: AP06 Firmware installiert, SHT31-Anschluss offen; AP07.1 Living-Room-Fenster im 3D-Livetest erfolgreich (Eigenbestätigung), weitere Abnahme offen; AP08 geplant
+:Version: 0.8.0
+:Status: AP06 Firmware installiert, SHT31-Anschluss offen; AP07 Dashboard v0.4 angezeigt; AP07.1 Living-Room-Livetest erfolgreich (Eigenbestätigung); AP08 geplant
 
 Ausgangslage
 ------------
@@ -74,7 +80,7 @@ Die tatsächlichen Aufwände werden erst bei der Durchführung erfasst.
      - Offen; nach Firmwarebereitstellung als Nächstes
    * - Ab 15.12.2026
      - AP07: Home Assistant, Dashboard und Automationen
-     - Digital Twin als Teilpaket begonnen; Dashboard und Automationen offen
+     - Dashboard v0.4 mit Digital Twin und Live-Fensterstatus eingerichtet; Automationen und Benachrichtigungen offen
    * - 15.–16.12.2026
      - AP07.1: Digital Twin (Floorplan 3D)
      - Kartenexport, Modell v0.5 und Import bestätigt; sechs Sensorzuordnungen sichtbar; Living-Room-Livetest erfolgreich (Eigenbestätigung), weiterer Test offen
@@ -1242,6 +1248,11 @@ Der Funktionstest des ersten Kontakts in ESPHome war erfolgreich.
    'Window Contact 1': >> OFF
    'Window Contact 1': >> ON
 
+.. TODO: Nach dem Upload des eigenen Videos folgende Direktive mit der
+   tatsächlichen YouTube-ID aktivieren (Sphinx-YouTube-Erweiterung erforderlich):
+
+   .. youtube:: YOUTUBEID
+
 Home-Assistant-Funktionstest (13.12.2026)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -1701,7 +1712,7 @@ Verschlüsselung. Das Board war im WLAN auf Kanal 11 verbunden.
 
 .. figure:: ../../../_static/img/sem4/iot/Smart_Window/04_esphome/ap05_1_both_nodes_online.png
    :alt: Zwei Online-Geräte in ESPHome
-   :width: 60%
+   :width: 95%
    :align: center
 
    Beide eigenständigen ESPHome-Geräte gleichzeitig online.
@@ -1962,7 +1973,7 @@ wiederkehrende Ablauf ist in :doc:`Entwickler_Workflows` dokumentiert.
 
 .. figure:: ../../../_static/img/sem4/iot/Smart_Window/04_esphome/ap06_ha_sechs_entitaeten.png
    :alt: ESPHome-Integration mit zwei Geräten und je drei Entitäten
-   :width: 75%
+   :width: 95%
    :align: center
 
    Home Assistant am 15.12.2026: zwei Geräte, sechs Entitäten.
@@ -2051,9 +2062,10 @@ Konzept der zentral verwalteten Grenzwerte und Warnbedingungen bleibt
 massgebend; die genaue Aufgabenteilung und der Benachrichtigungskanal
 werden beim Schnittstellenprototyp entschieden.
 
-Die nächsten Ergebnisse sind eine testbare Regel- und Ereignisverarbeitung,
-Benachrichtigungen mit Schutz gegen Wiederholungen und ein gemeinsames
-Home-Assistant-Dashboard für Kitchen und Living Room. Unknown und
+Die nächsten Ergebnisse sind eine testbare Regel- und Ereignisverarbeitung
+und Benachrichtigungen mit Schutz gegen Wiederholungen. Das gemeinsame
+Home-Assistant-Dashboard für Kitchen und Living Room ist inzwischen
+als v0.4 eingerichtet (siehe unten). Unknown und
 Unavailable dürfen nicht als echte Messwerte gewertet werden. Bis zur
 Sensorinbetriebnahme werden Softwaretests mit klar gekennzeichneten
 Testdaten durchgeführt. Die endgültige Integration am Montageort,
@@ -2152,7 +2164,7 @@ Visualisierung, nicht der zeitgesteuerten Meldungslogik.
 
 .. figure:: ../../../_static/img/sem4/iot/Smart_Window/05_digital_twin/ap07_1_kitchen_sensorzuordnung.png
    :alt: Kitchen mit zugeordneten Temperatur-, Feuchtigkeits- und Fensterkontaktentitäten
-   :width: 40%
+   :width: 60%
    :align: center
 
    Kitchen: Raumzuordnung und Fensterkontakt 1 (on / open).
@@ -2160,15 +2172,16 @@ Visualisierung, nicht der zeitgesteuerten Meldungslogik.
 
 .. figure:: ../../../_static/img/sem4/iot/Smart_Window/05_digital_twin/ap07_1_living_room_sensorzuordnung.png
    :alt: Living Room mit zugeordneten Temperatur-, Feuchtigkeits- und Fensterkontaktentitäten
-   :width: 40%
+   :width: 60%
    :align: center
 
    Living Room: Raumzuordnung und Fensterkontakt 2 (off / closed).
    Zwei Ausschnitte der eigenen Screenshots vom 16.12.2026.
 
 Die vier Screenshots wurden zu zwei Nachweisen zusammengefasst und
-auf die Einstellungsfelder begrenzt. Der private Wohnungsgrundriss
-wird nicht veröffentlicht. Beide Fensterzustände werden bereits in
+auf die Einstellungsfelder begrenzt. Die editierbaren privaten
+Grundrissdaten werden nicht in Git veröffentlicht; der spätere
+Dashboard-Gesamtnachweis ist vor einer Veröffentlichung zu prüfen. Beide Fensterzustände werden bereits in
 den Einstellungen angezeigt. Bei allen vier Klimaentitäten steht
 noch not available, da die SHT31 nicht angeschlossen sind. Die
 Area-Zuordnung für Kitchen ist gesetzt; bei Living Room steht noch
@@ -2216,22 +2229,132 @@ unabhängig ausgewertet.
 und der 3D-Reaktion. YouTube-ID noch zu ergänzen. Vor der Freigabe
 prüfe ich, ob das Video private Grundriss- oder Kontodaten zeigt.
 
-.. youtube:: z-IsiVhNZ0Q
+.. TODO: Nach Freigabe des Videos und Ergänzung der tatsächlichen ID
+   die folgende Direktive als eigenständige RST-Direktive aktivieren
+   (Sphinx-YouTube-Erweiterung erforderlich):
+
+   .. youtube:: YOUTUBEID
 
 Offene Abnahme und nächste Schritte
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-* Area-Zuordnung für Living Room und Speicherung aller Zuordnungen
-  kontrollieren. Den gespeicherten Plan als private JSON sichern.
+* Die Sicherung des Plans in ``data/`` wurde von mir bestätigt.
+  Die Area-Zuordnung für Living Room und die Vollständigkeit der
+  gespeicherten Entitätszuordnungen bleiben separat zu kontrollieren.
 * Den erfolgreichen Living-Room-Test mit der Video-ID ergänzen;
   den 3D-Livetest für Kitchen separat durchführen.
 * Nach Anschluss der SHT31 die realen Messwerte in beiden Räumen
   überprüfen. Gemeinsamer Betrieb und Gesamttest bleiben offen.
-* Die 3D-Karte später im Smart-Window-Dashboard einbinden. Erst dann
-  einen aussagekräftigen abschliessenden, datenschutzgerecht
-  zugeschnittenen oder anonymisierten Gesamtnachweis ergänzen.
+* Die 3D-Karte ist inzwischen im Smart-Window-Dashboard eingebunden
+  (siehe AP07 unten). Ein abschliessender Nachweis mit echten
+  Klimamesswerten folgt nach der Sensorinbetriebnahme.
 * Eigene Python-Software, zeitgesteuerte Warnungen und interaktive
   Benachrichtigungen in AP08 weiterentwickeln.
+
+AP07 – Smart-Window-Dashboard (16.12.2026)
+------------------------------------------
+
+Ziel und Aufbau
+~~~~~~~~~~~~~~~
+
+Nach der Integration des digitalen Wohnungsmodells habe ich in der
+Home-Assistant-Hauptumgebung ein eigenes Dashboard mit dem Namen
+Smart Window angelegt. Es ist über die Seitenleiste und lokal unter
+``http://localhost:8123/smart-window/home`` erreichbar. Das bestehende
+Overview-Dashboard bleibt davon getrennt.
+
+Ich habe das Layout in mehreren Schritten optimiert: Die erste Version
+zeigte eine Überlappung der Sensorkarten mit dem 3D-Modell. Danach habe
+ich die Ansicht auf drei Spalten erweitert und die Kartenhöhe automatisch
+berechnen lassen. Der Projektkopf zeigt mein Logo links und den Titel
+mit Beschreibung rechts daneben. Die drei unteren Karten wurden für eine
+platzsparende Darstellung komprimiert. Der folgende Stand v0.4 ist durch
+meinen Screenshot vom 16.12.2026 bestätigt.
+
+.. figure:: ../../../_static/img/sem4/iot/Smart_Window/05_digital_twin/ap07_smart_window_dashboard_v0_4.png
+   :alt: Smart-Window-Dashboard mit Projektlogo, interaktivem 3D-Modell und drei kompakten Statuskarten
+   :width: 100%
+   :align: center
+
+   Dashboard v0.4: Kitchen meldet Open, Living Room Closed. Die
+   Klimamesswerte fehlen noch; die Nachtüberwachung ist als Planung
+   gekennzeichnet. Eigener Screenshot vom 16.12.2026, ca. 01:23 Uhr MEZ.
+
+.. note::
+
+   Der Gesamtscreenshot enthält den privaten Wohnungsgrundriss. Vor einer
+   öffentlichen Veröffentlichung ist die Freigabe zu prüfen oder die
+   3D-Ansicht zu anonymisieren. Das bearbeitbare Wohnungsmodell, Rohdaten
+   des Kartenexports und Zugangsdaten bleiben ausserhalb des Repositories.
+
+Konfiguration und Wiederherstellung
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Die vollständige, im Screenshot gezeigte Dashboard-Konfiguration ist
+als :download:`smart-window-dashboard-v0.4.yaml <../../_static/code/EigenesProjekt_smartwindow_dashboard/smart-window-dashboard-v0.4.yaml>`
+beigefügt. Sie kann in Home Assistant im Bearbeitungsmodus über das
+Drei-Punkte-Menü und den Raw configuration editor eingefügt werden.
+Die Floorplan-3D-Integration v0.13.0 sowie das lokale Modell und die
+zugeordneten ESPHome-Entitäten werden vorausgesetzt.
+
+Für das Logo verwende ich im technischen Repository das bereits
+vorhandene Laufzeitverzeichnis. Der Ordner kann bei Bedarf mit folgendem
+Befehl in PowerShell erstellt werden:
+
+.. code-block:: powershell
+
+   New-Item -ItemType Directory -Path "data/homeassistant/www/smart-window" -Force
+
+Die Originaldatei ``tofu_smart_window_logo.jpg`` wird dort abgelegt.
+Die Markdown-Karte lädt sie über
+``/local/smart-window/tofu_smart_window_logo.jpg``. Es ist keine separate
+JavaScript-Ressource nötig. Das Projektlogo der Schuldokumentation
+wird separat unter ``_static/img/sem4/iot/Smart_Window/tofu_smart_window_logo.jpg``
+abgelegt; die Datei wird von mir ergänzt.
+
+.. code-block:: yaml
+
+   - type: custom:floorplan-3d-card
+     height: 480
+     view: auto
+     controls: true
+     grid_options:
+       columns: full
+       rows: auto
+
+Die 3D-Karte verwendet das in Home Assistant gespeicherte Modell.
+Die beiden Markdown-Sensorkarten ermitteln die Entitäten dynamisch
+über ``device_id()``, ``device_entities()`` und ihre Geräteklassen.
+Damit müssen die konkreten Entity-IDs in dieser Version nicht fest
+kodiert werden. Fehlende Klima-Messwerte erscheinen als Gedankenstrich
+anstelle einer erfundenen Temperatur oder Feuchtigkeit.
+
+Funktionsstand und nächste Schritte
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. list-table:: Dashboard v0.4 – Nachweis und Abgrenzung
+   :header-rows: 1
+   :widths: 35 65
+
+   * - Funktion
+     - Status
+   * - Logo, Header und 3D-Karte
+     - Im Dashboard sichtbar; Layout ohne bisherige Überlappung
+   * - Kitchen / Living Room
+     - Unterschiedliche Fensterzustände (Open / Closed) sichtbar
+   * - Temperatur und Luftfeuchtigkeit
+     - Entitäten vorhanden, noch keine gültigen Messwerte
+   * - Nachtüberwachung
+     - Geplante Werte werden angezeigt: 21:00 Uhr Temperaturprüfung,
+       23:00 Uhr Fenstererinnerung, 22 °C Mindesttemperatur,
+       19 °C kritische Temperatur, Geräteausfall nach mehr als 10 Minuten
+   * - Python-Service und Benachrichtigungen
+     - Noch nicht implementiert; die Anzeige ist keine aktive Warnlogik
+
+Der nächste Softwarearbeitsschritt ist AP08: Regeln und Zustellkanal
+festlegen, individuelle Nachtausnahmen und Fehlerbehandlung entwickeln,
+anschliessend die Bedienung und Warnanzeigen in das Dashboard integrieren.
+Die SHT31-Lötarbeiten und Messwerttests werden separat fortgesetzt.
 
 Weitere Realisierung und Testnachweise
 --------------------------------------
@@ -2308,13 +2431,15 @@ Erfolgsausgabe und der Commit des Schulrepositorys liegen hier nicht vor.
 AP03 ist für den ersten Schaltkreis umgesetzt. AP04 belegt die erfolgreiche
 Firmware-Erweiterung, den verschlüsselten Upload und den wiederholten
 Magnettest in ESPHome sowie den erfolgreichen Funktionstest in Home
-Assistant. AP04 und AP05 sind funktional abgeschlossen. Fünf verschlüsselte OTA-Uploads sind mit vollständigen Übertragungsnachweisen dokumentiert; der neue Firmware-Build von Knoten 02 ist zusätzlich durch Home Assistant nachgewiesen. Der Git-Zwischenstand v0.7 wurde bestätigt. AP05.1: Beide Sensorknoten sind separat funktional getestet und gleichzeitig in Home Assistant integriert. Die GPIO25-Standardisierung hat den Fehler ERR-02 behoben. Der gemeinsame Sensorbetrieb mit zwei Anschlussaufbauten bleibt offen. AP06: Die erweiterte Firmware ist auf beiden Knoten installiert; Home Assistant zeigt sechs Entitäten. Die SHT31-Anschlussplanung steht fest, Montage und Messwerttests folgen. AP07/AP08 beginnen als Nächstes mit eigener Software, Benachrichtigungen und Dashboard; AP09 umfasst die endgültige Montage, Monitoring und Gesamttests.
+Assistant. AP04 und AP05 sind funktional abgeschlossen. Fünf verschlüsselte OTA-Uploads sind mit vollständigen Übertragungsnachweisen dokumentiert; der neue Firmware-Build von Knoten 02 ist zusätzlich durch Home Assistant nachgewiesen. Der Git-Zwischenstand v0.7 wurde bestätigt. AP05.1: Beide Sensorknoten sind separat funktional getestet und gleichzeitig in Home Assistant integriert. Die GPIO25-Standardisierung hat den Fehler ERR-02 behoben. Der gemeinsame Sensorbetrieb mit zwei Anschlussaufbauten bleibt offen. AP06: Die erweiterte Firmware ist auf beiden Knoten installiert; Home Assistant zeigt sechs Entitäten. Die SHT31-Anschlussplanung steht fest, Montage und Messwerttests folgen. AP07: Das eigene Dashboard v0.4 ist eingerichtet; AP08 folgt mit eigener Software und Benachrichtigungen; AP09 umfasst die endgültige Montage, Monitoring und Gesamttests.
 AP07.1: Das Wohnungsmodell v0.5 wurde in die Hauptumgebung importiert.
 Sechs Sensorzuordnungen und die beiden angezeigten Fensterzustände sind
 nachgewiesen. Der Living-Room-Fensterkontakt steuert gemäss meiner
 Rückmeldung die 3D-Fensterdarstellung erfolgreich. Der YouTube-Nachweis
-ist vorbereitet; Kitchen-Livetest, Speicherungskontrolle und
-SHT31-Messwerte bleiben offen.
+ist vorbereitet; Kitchen-Livetest, Kontrolle der gespeicherten
+Zuordnungen und SHT31-Messwerte bleiben offen. Das private Planbackup
+in data/ wurde von mir bestätigt. Der Dashboard-Gesamtnachweis und
+die wiederverwendbare YAML-Konfiguration v0.4 sind ergänzt.
 Die elektrischen Detailprüfungen, weitere Sensorik, Automationen,
 eigene Softwareintegration und Gesamttests sind weiterhin offen. Eine
 Einführung ist noch nicht freigegeben. TofuBox bleibt ein Folgeprojekt.
@@ -2364,3 +2489,5 @@ Quellen und Nachweise
 * `Floorplan 3D <https://github.com/Rafail-Mathiou/ha-floorplan-3d>`_ – verwendete Integration v0.13.0 und JSON-Import.
 * Eigene Konsolenausgaben zum Kartenexport, bestätigtes Modell v0.5 und vier eigene Screenshots der Sensorzuordnung vom 16.12.2026, ca. 00:29–00:30 Uhr (MEZ); nur zugeschnittene Einstellungsfelder veröffentlicht.
 * Eigene Rückmeldung zum erfolgreichen 3D-Fensterschliesstest von Smart Window 02 vom 16.12.2026; eigenes YouTube-Video gemeldet, Video-ID und unabhängige Sichtung noch ausstehend.
+
+* Eigener Gesamtscreenshot des Smart-Window-Dashboards v0.4 vom 16.12.2026, ca. 01:23 Uhr MEZ, und verwendete YAML-Konfiguration; Veröffentlichung des privaten Grundrisses vorab prüfen.
