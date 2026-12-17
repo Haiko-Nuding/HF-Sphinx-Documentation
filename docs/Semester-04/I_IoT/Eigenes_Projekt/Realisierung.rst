@@ -9,9 +9,9 @@ Realisierungsbericht – Smart Window
 :Autor: Haiko Nuding
 :Logo-Design: Caroline Hodel
 :Modul: IoT – Semester 04
-:Datum: 16.12.2026
-:Version: 0.8.0
-:Status: AP06 Firmware installiert, SHT31-Anschluss offen; AP07 Dashboard v0.4 angezeigt; AP07.1 Living-Room-Livetest erfolgreich (Eigenbestätigung); AP08 geplant
+:Datum: 17.12.2026
+:Version: 0.9.0
+:Status: AP06/AP06.1 beide Sensorknoten aufgebaut und funktional getestet; AP07 Dashboard mit realen Klimawerten; AP08 und Endmontage offen
 
 Ausgangslage
 ------------
@@ -59,7 +59,7 @@ Die tatsächlichen Aufwände werden erst bei der Durchführung erfasst.
 
    * - Zeitraum
      - Arbeitspaket
-     - Status am 16.12.2026
+     - Status am 17.12.2026
    * - 12.12.2026
      - AP01: Wareneingang und fotografisches Hardwareinventar
      - Fotos vollständig; Detailprüfungen offen
@@ -71,16 +71,19 @@ Die tatsächlichen Aufwände werden erst bei der Durchführung erfasst.
      - 13.12.2026: aufgebaut, validiert, kompiliert, per OTA installiert und in ESPHome sowie Home Assistant funktional getestet
    * - 15.12.2026
      - AP05.1: Architekturwechsel zu zwei ESP32
-     - Beide Knoten einzeln getestet; Pinbelegung vereinheitlicht; gleichzeitiger Sensorbetrieb und zweiter Anschlussaufbau offen
+     - Beide Knoten einzeln getestet; Pinbelegung vereinheitlicht; gemeinsamer Betrieb am 16.12. bestätigt
    * - 15.–16.12.2026
      - AP06: Zwei SHT31, ESPHome
-     - Firmware auf beiden Geräten installiert; sechs Entitäten in Home Assistant erkannt. Anschluss, I2C-Scan und Messwerttests am 16.12. geplant
+     - Firmware installiert; beide SHT31 am 16.12. funktional in Betrieb genommen; Startscan-Protokolle fehlen.
+   * - 16.12.2026
+     - AP06.1: Mechanische und elektrische Realisierung auf Streifenrasterplatinen
+     - Zwei gleichartige Baugruppen gefertigt und getestet; Gehäuse und Endmontage offen
    * - Ab 15.12.2026
      - AP08: Schnittstellenprototyp und Wahl des Zustellkanals
      - Offen; nach Firmwarebereitstellung als Nächstes
    * - Ab 15.12.2026
      - AP07: Home Assistant, Dashboard und Automationen
-     - Dashboard v0.4 mit Digital Twin und Live-Fensterstatus eingerichtet; Automationen und Benachrichtigungen offen
+     - Dashboard mit Digital Twin, Fensterzuständen und realen Klimawerten beider Knoten; Automationen und Benachrichtigungen offen
    * - 15.–16.12.2026
      - AP07.1: Digital Twin (Floorplan 3D)
      - Kartenexport, Modell v0.5 und Import bestätigt; sechs Sensorzuordnungen sichtbar; Living-Room-Livetest erfolgreich (Eigenbestätigung), weiterer Test offen
@@ -1248,10 +1251,6 @@ Der Funktionstest des ersten Kontakts in ESPHome war erfolgreich.
    'Window Contact 1': >> OFF
    'Window Contact 1': >> ON
 
-.. TODO: Nach dem Upload des eigenen Videos folgende Direktive mit der
-   tatsächlichen YouTube-ID aktivieren (Sphinx-YouTube-Erweiterung erforderlich):
-
-   .. youtube:: YOUTUBEID
 
 Home-Assistant-Funktionstest (13.12.2026)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1828,7 +1827,7 @@ Zugentlastung und passenden Steckenden. Die Lötarbeiten erfolgen bei
 vollständig getrennter Stromversorgung, nicht am unter Spannung stehenden
 Board; vor dem Einschalten werden Kurzschlüsse und Polarität kontrolliert.
 Ein zweiter Anschlussaufbau bleibt für den Parallelbetrieb erforderlich.
-Die Lötverbindungen und Messungen sind noch nicht ausgeführt.
+Zu diesem Zeitpunkt waren die Lötverbindungen und Messungen noch nicht ausgeführt. Die endgültige Anschlusslösung wurde am 16.12.2026 geändert (AP06.1).
 
 .. figure:: ../../../_static/img/sem4/iot/Smart_Window/04_esphome/ap06_sht31_aderendhuelsen.jpg
    :alt: Originalaufnahme der vier Sensoradern mit Aderendhülsen
@@ -1870,8 +1869,8 @@ Die Lötverbindungen und Messungen sind noch nicht ausgeführt.
 
    Einheitlicher elektrischer Schaltplan je Sensorknoten (Planung).
 
-Verbindlicher Anschlussplan je Sensorknoten
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Historischer Breadboard-Anschlussplan je Sensorknoten
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Für beide FireBeetle verwende ich dieselbe Verdrahtung. Die bisherige
 Reedkontakt-Schaltung bleibt unverändert. Die vier Adapterleitungen pro
@@ -2010,8 +2009,10 @@ Die Detailansicht wird nicht zusätzlich eingebunden, da die
 Gesamtübersicht den Entitätenstand bereits belegt. Für den Abschluss
 ist ein gemeinsamer Dashboard-Nachweis mit echten Messwerten vorgesehen.
 
-Inbetriebnahme am 16.12.2026 (geplant)
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Ursprünglicher Inbetriebnahmeplan für den 16.12.2026
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Der folgende Plan dokumentiert den Stand vor dem Werkstatttermin. Die tatsächliche Umsetzung folgt in AP06.1.
 
 #. USB und gegebenenfalls Batterie vollständig trennen; die Sensoradern
    beider Exemplare mit der dokumentierten Belegung vergleichen.
@@ -2041,14 +2042,242 @@ Inbetriebnahme am 16.12.2026 (geplant)
    docker compose exec esphome esphome logs /config/smart-window-02.yaml --device smart-window-02.local
 
 Die Konsolen werden getrennt geöffnet oder jeweils mit Ctrl+C beendet.
-Der gleichzeitige Test beider vollständigen Knoten, unabhängige
-Stromversorgung, Dauerbetrieb und endgültige Montage bleiben offen.
+Der gemeinsame Betrieb wurde am 16.12.2026 erreicht (AP06.1). Unabhängige Stromversorgung, Dauerbetrieb und endgültige Montage sind separat nachzuweisen.
+
+AP06.1 – Hardware-Realisierung auf Streifenrasterplatinen (16.12.2026)
+---------------------------------------------------------------------
+
+Ausgangslage und Ziel
+~~~~~~~~~~~~~~~~~~~~
+
+Am 16.12.2026 arbeitete ich gemeinsam mit Michel Hodel in seiner Werkstatt.
+Er zeigte mir die handwerklichen Schritte vom Planen und Bearbeiten einer
+Platine bis zum Löten, Prüfen und Reinigen. Ich konnte die bisher auf dem
+Breadboard erprobte Fensterkontakt-Schaltung in zwei gleichartige,
+mechanisch stabilere Baugruppen überführen. Den SHT31 konnte ich zuvor
+wegen der Aderendhülsen nicht zuverlässig am Breadboard anschliessen.
+Sein erster vollständiger Funktionstest erfolgte deshalb erst an der
+neuen Hardware. Ziel war eine wartbare Lösung mit austauschbaren Sensoren,
+nicht ein direkt am Fenster fertig montiertes Gerät.
+
+Mechanische Planung und Vorbereitung
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Vor dem Löten legten wir die Position des FireBeetle ESP32-E, der
+achtpoligen steckbaren Schraubklemme und der Befestigungsbohrungen fest.
+Wir massen die Streifenrasterplatine aus, schnitten sie auf die benötigte
+Grösse zu und schliffen die Schnittkanten. Vier Montagebohrungen pro
+Platine wurden vorbereitet. Die Bohrungsränder wurden entgratet, damit
+keine Grate die spätere Befestigung behindern. Auch die Klemmen wurden
+mechanisch an den vorgesehenen Aufbau angepasst. Exakte Abmessungen,
+Bohrerdurchmesser und die genaue Art der Klemmenbearbeitung wurden nicht
+protokolliert und sind vor der Gehäusekonstruktion nachzumessen.
+
+.. figure:: ../../../_static/img/sem4/iot/Smart_Window/06_hardware_realisierung/ap06_1_klemme_montage.jpg
+   :alt: Streifenrasterplatine mit achtpoliger Klemme und vier Montagebohrungen
+   :width: 75%
+   :align: center
+
+   Mechanisch vorbereitete Platine mit steckbarer Schraubklemme; die Befestigungsbohrungen sind sichtbar.
+
+Elektrische Planung und endgültige Klemmenbelegung
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Die Platine besitzt ein Raster von 2,54 mm und durchgehende Kupferstreifen
+auf der Lötseite. Anders als beim Breadboard müssen die Verbindungen
+bewusst durch Leiterbahnunterbrechungen, Lötstellen und Drahtbrücken
+hergestellt werden. Die Nummerierung der Klemme verhindert Verwechslungen
+bei der Montage und beim späteren Austausch der Sensoren. K1 liegt auf
+der Seite der roten SHT31-Ader; K8 am gegenüberliegenden Ende. Diese
+Orientierung ist vor einem Austausch anhand der tatsächlichen Verdrahtung
+zu prüfen. Beide Knoten verwenden denselben logischen Anschlussplan.
+
+.. list-table:: Klemmenbelegung je Sensorknoten (Planabgleich)
+   :header-rows: 1
+   :widths: 12 22 25 41
+
+   * - Klemme
+     - Signal
+     - Sensorader
+     - Verbindung am FireBeetle
+   * - K1
+     - 3,3 V
+     - Rot (SHT31)
+     - 3V3; Versorgung und Pull-up
+   * - K2
+     - GND
+     - Schwarz (SHT31)
+     - GND
+   * - K3
+     - SCL
+     - Gelb (SHT31)
+     - GPIO22 / SCL
+   * - K4
+     - SDA
+     - Grün (SHT31)
+     - GPIO21 / SDA
+   * - K5
+     - Fensterkontakt
+     - Weiss / Grau (Reedkontakt)
+     - GPIO25 / D2; Pull-up nach 3V3
+   * - K6
+     - GND
+     - Weiss / Grau (Reedkontakt)
+     - GND
+   * - K7
+     - Reserve
+     - Keine
+     - Nicht belegt laut Plan
+   * - K8
+     - Reserve
+     - Keine
+     - Nicht belegt laut Plan
+
+.. figure:: ../../../_static/img/sem4/iot/Smart_Window/06_hardware_realisierung/ap06_1_klemmenplan.svg
+   :alt: Klemmenplan K1 bis K8 mit SHT31 und Reedkontakt
+   :width: 85%
+   :align: center
+
+   Übergebener elektrischer Plan: Versorgung, I2C, Reedkontakt und 10-kOhm-Pull-up.
+
+.. figure:: ../../../_static/img/sem4/iot/Smart_Window/06_hardware_realisierung/ap06_1_firebeetle_pinplan.svg
+   :alt: FireBeetle ESP32-E Rückseitenansicht mit beschrifteten GPIOs
+   :width: 80%
+   :align: center
+
+   Übergebener Pinplan in Rückseitenansicht, USB-C oben. Die Beschriftung ist beim Übertragen auf die Lötseite massgebend.
+
+Der Schaltplan definiert einen externen Pull-up von 10 kOhm zwischen
+3V3 und GPIO25. Bei geschlossenem Reedkontakt wird GPIO25 gegen GND
+gezogen; bei geöffnetem Kontakt liegt der Eingang über den Pull-up auf
+High. Die ESPHome-Konfiguration verwendet ``inverted: false`` und einen
+Entprellfilter von 50 ms. Die beiden I2C-Leitungen sind davon unabhängig.
+Die tatsächlichen Widerstandswerte und die genaue Position aller
+Leiterbahntrennungen sind anhand der Fotos allein nicht verifizierbar.
+Der Plan beschreibt daher die bestätigte logische Funktion, nicht einen
+vollständig vermessenen Fertigungsplan auf Rasterkoordinaten.
+
+Die steckbare Klemme ermöglicht es, einen beschädigten Sensor zu ersetzen,
+ohne die gesamte Platine erneut löten zu müssen. Dazu wird die Versorgung
+getrennt, die Klemme abgezogen bzw. die betroffene Schraubverbindung gelöst
+und der Ersatzsensor gemäss Belegung angeschlossen. Für das spätere Gehäuse
+sind Klemmenzugang und Zugentlastung vorzusehen.
+
+Leiterbahnunterbrechungen, Drahtbrücken und Lötarbeiten
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Ein wichtiger Lernschritt war das gezielte Trennen der Kupferstreifen.
+Dazu bearbeiteten wir die vorgesehenen Stellen mit einem Bohrer, sodass
+die Kupferschicht unterbrochen wurde, ohne die Trägerplatine vollständig
+zu durchbohren. Michel zeigte mir die kontrollierte Tiefenbegrenzung des
+Werkzeugs. Ob dafür ein mechanischer Tiefenanschlag oder eine andere
+Einstellung verwendet wurde, ist nicht dokumentiert. Die Trennstellen
+wurden anschliessend mit einer Kamera vergrössert kontrolliert. Eine
+optische Kontrolle hilft, verbleibende Kupferreste zu erkennen; sie
+ersetzt keine elektrische Durchgangsprüfung.
+
+Drahtbrücken verbinden gezielt die benötigten Leiterbahnabschnitte.
+Anschliessend wurden Klemmen, Anschlussstifte und passive Bauteile
+verlötet. Dabei lernte ich, wie wichtig saubere Lötstellen, die richtige
+Position der Bauteile und die Vermeidung unbeabsichtigter Lötbrücken sind.
+Die weissen axialen Bauteile, die ich in der Werkstatt als Widerstände
+kennenlernte, sind auf den Fotos sichtbar. Bauart, Material und Nennwert
+lassen sich ohne Aufdruck oder Messung nicht sicher bestimmen; der
+10-kOhm-Wert ist der Sollwert des Pull-ups aus dem Schaltplan.
+
+.. figure:: ../../../_static/img/sem4/iot/Smart_Window/06_hardware_realisierung/ap06_1_loetseite.jpg
+   :alt: Lötseite mit Kupferstreifen, Lötstellen und bearbeiteten Bereichen
+   :width: 75%
+   :align: center
+
+   Lötseite einer Baugruppe. Die Aufnahme dokumentiert die Fertigung, erlaubt jedoch keine lückenlose Rekonstruktion aller elektrischen Netze.
+
+Nach dem Löten wurden die Platinen gereinigt und Bearbeitungsreste bzw.
+Grate entfernt. Michel verwendete dabei eine Reinigungsflüssigkeit.
+Das genaue Produkt ist nicht bekannt; ein Flussmittelreiniger oder
+Isopropanol wäre beispielsweise üblich, wird hier aber nicht als tatsächlich
+verwendetes Mittel behauptet. Die beiden Baugruppen wurden nach demselben
+Arbeitsprinzip hergestellt und als WIN1 und WIN2 gekennzeichnet.
+
+.. figure:: ../../../_static/img/sem4/iot/Smart_Window/06_hardware_realisierung/ap06_1_detail_win2.jpg
+   :alt: Detailaufnahme WIN2 mit FireBeetle, Klemme und Jumperleitungen
+   :width: 75%
+   :align: center
+
+   Bestückte Baugruppe WIN2 mit zugänglicher Schraubklemme und Verbindungsleitungen.
+
+.. figure:: ../../../_static/img/sem4/iot/Smart_Window/06_hardware_realisierung/ap06_1_beide_knoten.jpg
+   :alt: Zwei bestückte Streifenrasterplatinen mit Sensorleitungen
+   :width: 75%
+   :align: center
+
+   Beide fertig aufgebauten Sensorknoten auf dem Arbeitstisch; die Endmontage im Gehäuse steht noch aus.
+
+Elektrische Prüfung und erste Inbetriebnahme
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Gemeinsam prüften wir die vorgesehenen Ein- und Ausgänge bzw.
+Anschlüsse beider Baugruppen. Vor einer Inbetriebnahme sind insbesondere
+Versorgungspolarität, Durchgang der vorgesehenen Netze, Isolation der
+getrennten Kupferstreifen und Kurzschlussfreiheit zwischen 3V3 und GND
+zu kontrollieren. Die Funktionsprüfungen wurden von mir bestätigt;
+Messgeräte, Einzelmesswerte und ein vollständiges Durchgangsprotokoll
+liegen nicht vor. Daher wird keine quantitative elektrische Abnahme
+behauptet.
+
+Beim ersten Test wurde der Fensterkontakt korrekt angezeigt, während
+Temperatur und Luftfeuchtigkeit fehlten. Wir ersetzten den eingesetzten
+FireBeetle versuchsweise durch den zweiten FireBeetle mit funktional
+gleicher Firmwarekonfiguration. Daraufhin wurden alle Sensoren erkannt.
+Der Austausch grenzte die Störung auf den ursprünglichen Controller
+bzw. dessen Firmware- oder Laufzeitzustand ein. Nach erneuter Installation
+der Firmware funktionierte auch dieser Controller. Ein dauerhafter
+Hardwaredefekt ist damit nicht nachgewiesen; die genaue Ursache bleibt
+ungeklärt. Die wichtigste Erkenntnis war, durch kontrollierten
+Komponententausch Hardware und Software systematisch einzugrenzen.
+
+Netzwerkwechsel in der Werkstatt
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Für die temporäre Inbetriebnahme versuchte ich zunächst das Gast-WLAN
+zu verwenden. Die Geräte konnten dort nicht miteinander kommunizieren.
+Das beobachtete Verhalten passt zu einer Client-Isolation; die konkrete
+Access-Point-Konfiguration wurde nicht überprüft. Anschliessend nutzten
+wir einen mobilen Hotspot und konnten die Sensorknoten wieder anbinden.
+
+Beim Wechsel fiel mir auf, dass Änderungen der Netzwerkparameter nicht
+immer direkt im laufenden ESPHome-Container übernommen wurden. Im
+technischen Repository bindet Docker Compose ``./data/esphome`` nach
+``/config`` und ``./data/homeassistant`` ebenfalls nach ``/config`` im
+jeweiligen Container ein. Es handelt sich um Bind-Mounts; ein Neustart
+des Containers ersetzt diese Dateien nicht. Die aktuellen YAML-Dateien
+enthalten zudem feste ``use_address``-Einträge für beide Knoten. Diese
+steuern die Zieladresse für ESPHome-Verbindungen, nicht die DHCP-Zuweisung.
+Die WLAN-Zugangsdaten werden über ``!secret`` referenziert.
+
+Ich musste beim Netzwerkwechsel den gespeicherten Konfigurations- bzw.
+Cachezustand berücksichtigen. Welche Dateien konkret bereinigt wurden,
+ist nicht protokolliert. Eine pauschale Löschung der persistenten Daten
+wäre riskant, insbesondere für Home Assistant. Für die nächste technische
+Iteration plane ich deshalb eine nachvollziehbare Synchronisation der
+Quell- und Laufzeitkonfiguration, eine zentrale Netzwerkparametrisierung,
+einen dokumentierten Build-/Flash-Ablauf sowie Tests bei DHCP-Wechseln.
+
+Firmware-Abgleich mit dem aktuellen Repository
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Die beiden ESPHome-YAML-Dateien im bereitgestellten Repository bestätigen
+GPIO25, GPIO21 und GPIO22, I2C mit 50 kHz, die SHT31-Solladresse 0x44 und
+das Messintervall von 5 Sekunden. Der ältere AP06-Auszug mit 30 Sekunden
+bleibt als historischer Stand erhalten. Ein Startscan-Protokoll oder
+Build-Log vom Werkstatttermin wurde nicht übergeben. Die beiden Geräte
+behalten getrennte Identitäten und API-Schlüsselreferenzen.
 
 Übergang zur eigenen Software (AP07/AP08)
 ----------------------------------------
 
 Die Datenbasis für die Software ist bereitgestellt. Die Entwicklung
-kann parallel zur noch offenen SHT31-Montage beginnen. ESPHome übernimmt
+kann auf den inzwischen funktionierenden Sensorknoten aufbauen. ESPHome übernimmt
 Datenerfassung und die verschlüsselte Übertragung; die Anwendungslogik
 wird nicht in die Mikrocontroller-Firmware eingebaut.
 
@@ -2066,11 +2295,8 @@ Die nächsten Ergebnisse sind eine testbare Regel- und Ereignisverarbeitung
 und Benachrichtigungen mit Schutz gegen Wiederholungen. Das gemeinsame
 Home-Assistant-Dashboard für Kitchen und Living Room ist inzwischen
 als v0.4 eingerichtet (siehe unten). Unknown und
-Unavailable dürfen nicht als echte Messwerte gewertet werden. Bis zur
-Sensorinbetriebnahme werden Softwaretests mit klar gekennzeichneten
-Testdaten durchgeführt. Die endgültige Integration am Montageort,
-Monitoring, Wiederanbindung und Gesamttests folgen in AP09. Erst nach
-realen Messwerten und dokumentierten Tests gilt die Hardware als fertig.
+Unavailable dürfen nicht als echte Messwerte gewertet werden. Für reproduzierbare Softwaretests können weiterhin klar gekennzeichnete Testdaten verwendet werden. Die endgültige Integration am Montageort,
+Monitoring, Wiederanbindung und Gesamttests folgen in AP09. Die funktionsfähigen Baugruppen sind noch nicht mechanisch fertig installiert.
 
 AP07.1 – Digital Twin: Wohnungsmodell und Sensorzuordnung
 ---------------------------------------------------------
@@ -2225,15 +2451,9 @@ unabhängig ausgewertet.
      - Gültige Messwerte beider SHT31 im Modell darstellen.
      - Noch offen
 
-**Videonachweis:** Eigene Demonstration des Living-Room-Fensterkontakts
-und der 3D-Reaktion. YouTube-ID noch zu ergänzen. Vor der Freigabe
-prüfe ich, ob das Video private Grundriss- oder Kontodaten zeigt.
+**Videonachweis:** Eigene Demonstration des Living-Room-Fensterkontakts und der 3D-Reaktion. Die Video-ID wurde am 17.12.2026 ergänzt; eine unabhängige Sichtung ist nicht erfolgt.
 
-.. TODO: Nach Freigabe des Videos und Ergänzung der tatsächlichen ID
-   die folgende Direktive als eigenständige RST-Direktive aktivieren
-   (Sphinx-YouTube-Erweiterung erforderlich):
-
-   .. youtube:: YOUTUBEID
+.. youtube:: z-IsiVhNZ0Q
 
 Offene Abnahme und nächste Schritte
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -2241,13 +2461,10 @@ Offene Abnahme und nächste Schritte
 * Die Sicherung des Plans in ``data/`` wurde von mir bestätigt.
   Die Area-Zuordnung für Living Room und die Vollständigkeit der
   gespeicherten Entitätszuordnungen bleiben separat zu kontrollieren.
-* Den erfolgreichen Living-Room-Test mit der Video-ID ergänzen;
-  den 3D-Livetest für Kitchen separat durchführen.
-* Nach Anschluss der SHT31 die realen Messwerte in beiden Räumen
-  überprüfen. Gemeinsamer Betrieb und Gesamttest bleiben offen.
+* Den 3D-Livetest für Kitchen separat durchführen.
+* Reale Messwerte beider Räume sind inzwischen sichtbar; Referenzmessung, zeitlicher Verlauf und Gesamttest bleiben offen.
 * Die 3D-Karte ist inzwischen im Smart-Window-Dashboard eingebunden
-  (siehe AP07 unten). Ein abschliessender Nachweis mit echten
-  Klimamesswerten folgt nach der Sensorinbetriebnahme.
+  (siehe AP07 unten). Ein Dashboard-Nachweis mit echten Klimamesswerten ist in AP07.2 ergänzt.
 * Eigene Python-Software, zeitgesteuerte Warnungen und interaktive
   Benachrichtigungen in AP08 weiterentwickeln.
 
@@ -2354,15 +2571,71 @@ Funktionsstand und nächste Schritte
 Der nächste Softwarearbeitsschritt ist AP08: Regeln und Zustellkanal
 festlegen, individuelle Nachtausnahmen und Fehlerbehandlung entwickeln,
 anschliessend die Bedienung und Warnanzeigen in das Dashboard integrieren.
-Die SHT31-Lötarbeiten und Messwerttests werden separat fortgesetzt.
+Die SHT31-Inbetriebnahme ist in AP06.1 und der gemeinsame Dashboard-Nachweis in AP07.2 dokumentiert.
+
+AP07.2 – Gemeinsamer Dashboard-Funktionstest (16.12.2026)
+--------------------------------------------------------
+
+Nach der Hardware-Inbetriebnahme zeigten beide Sensorknoten gleichzeitig
+Fensterzustand, Temperatur und relative Luftfeuchtigkeit im Home-Assistant-
+Dashboard. Damit liegt erstmals ein gemeinsamer Funktionsnachweis aller
+sechs Sensorentitäten mit angeschlossenen SHT31 vor.
+
+.. figure:: ../../../_static/img/sem4/iot/Smart_Window/06_hardware_realisierung/ap06_1_dashboard_live.png
+   :alt: Home Assistant mit Digital Twin und sechs aktuellen Sensorwerten
+   :width: 100%
+   :align: center
+
+   Gemeinsamer Dashboard-Nachweis nach der Werkstattarbeit; Kitchen geschlossen, Living Room geöffnet.
+
+.. list-table:: Momentaufnahme der beiden Sensorknoten
+   :header-rows: 1
+   :widths: 35 32 33
+
+   * - Messgrösse
+     - Kitchen / WIN1
+     - Living Room / WIN2
+   * - Fenster
+     - Closed
+     - Open
+   * - Temperatur
+     - 23,16 °C
+     - 20,50 °C
+   * - Relative Luftfeuchtigkeit
+     - 37,16 %
+     - 45,77 %
+   * - Digital Twin (gerundet)
+     - 23,2 °C / 37 %
+     - 20,5 °C / 46 %
+
+Die Werte wurden aus dem Screenshot auf zwei Nachkommastellen gerundet.
+Die Momentaufnahme belegt die Übertragung und Darstellung, nicht die
+Messgenauigkeit oder die Dauerstabilität. Die Nachtüberwachung zeigt
+weiterhin lediglich die vorgesehenen Einstellungen; der Python-Service
+ist laut Dashboard noch ausstehend. Die dynamische 3D-Fensterreaktion
+für Living Room ist separat mit dem eingebundenen Video dokumentiert.
+
+Offene Arbeiten nach dem Werkstatttermin
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+* AP08: Python-Service, Warnregeln, Benachrichtigungen und Fehlerbehandlung.
+* Netzwerkwechsel vereinfachen, Laufzeitkonfiguration und Wiederanbindung testen.
+* AP09: Gehäuse planen, Befestigungsabstände messen, Kabelzugentlastung und
+  endgültige Montage umsetzen; Dauerbetrieb und Konzept-Testfälle prüfen.
+* Ubuntu-Server-Integration als nächster technischer Schritt bzw. Folgearbeit
+  evaluieren; die bisherige Abgrenzung des Abgabeumfangs bleibt bestehen.
+* Eaton 3S Mini UPS (36 W) als mögliche Versorgungslösung untersuchen.
+  Ausgangsspannung, Leistungsbedarf, Anschlusskompatibilität und ein
+  verfügbares Signal für einen kontrollierten Shutdown müssen vor einer
+  Integration geprüft werden. Ein automatisches Herunterfahren ist nicht
+  nachgewiesen und noch nicht implementiert.
 
 Weitere Realisierung und Testnachweise
 --------------------------------------
 
 Der Schaltplan und die Funktion beider Kontakte in ESPHome und
 Home Assistant sind dokumentiert.
-Die weitere Sensorintegration, die Automationen, die eigene Softwareintegration
-und die Montage folgen in den nächsten Zwischenständen.
+Die Sensorintegration ist funktional umgesetzt. Automationen, eigene Softwareintegration und Endmontage folgen in den nächsten Zwischenständen.
 Vor der Verdrahtung prüfe ich die Board-Version, die Anschlussbelegung
 des SHT31 und die Kontaktfunktion. Ich verdrahte im spannungslosen
 Zustand und schütze die Elektronik vor elektrostatischer Entladung.
@@ -2370,8 +2643,7 @@ Zustand und schütze die Elektronik vor elektrostatischer Entladung.
 Die Testfälle T01–T18 gemäss Konzeptbericht sind noch nicht vollständig
 durchgeführt; die Inbetriebnahmeprüfungen liefern einen Teilnachweis
 für die Kommunikationsgrundlage von T11 sowie beide Kontakte als
-Teilnachweis zu T01 und T02. Elektrische Messwerte, weitere Sensor- und
-Automationsnachweise stehen weiterhin aus. Die fotografische
+Teilnachweis zu T01 und T02. Elektrische Messprotokolle, Referenzmessungen und Automationsnachweise stehen weiterhin aus. Die fotografische
 Materialkontrolle und die Firmwaretests ersetzen keine Gesamtabnahme.
 
 Vorläufige Einführungsrisiken
@@ -2394,7 +2666,7 @@ Vorläufige Einführungsrisiken
      - Board-Pinplan abgeglichen; beide Kontakte funktionieren. SHT31-Aderbelegung für das fotografierte Exemplar abgeglichen; zweites Exemplar und elektrische Messung offen.
      - Teilweise offen
    * - Unbekannte elektrische Funktion
-     - Beide Reedkontakte in ESPHome und Home Assistant erfolgreich; SHT31 und Dauerstabilität schrittweise prüfen.
+     - Beide Reedkontakte und SHT31 funktional bestätigt; Dauerstabilität und Referenzmessung prüfen.
      - Teilweise reduziert
    * - WLAN-Kommunikation und Geräteerkennung unter Docker Desktop
      - WLAN, API, manuelle IP-Integration, verschlüsseltes OTA und Sensoranzeige nach dem vierten Update nachgewiesen; DHCP-Adresswechsel, gezielter Wiederanbindungstest, Montageort und Smartphone-Zugriff separat prüfen.
@@ -2403,8 +2675,8 @@ Vorläufige Einführungsrisiken
      - Änderungen in Git pflegen, vor jedem Build bereitstellen und validieren.
      - Offen
    * - Nur ein Breadboard / paralleler Sensorbetrieb
-     - Zweites Breadboard oder geeigneten getrennten Anschlussaufbau bereitstellen; beide Kontakte gleichzeitig und getrennte Versorgung prüfen.
-     - Offen
+     - Zwei separate Streifenrasterplatinen realisiert; getrennte Versorgung und Dauerbetrieb noch prüfen.
+     - Aufbau gelöst
    * - Zeitdruck und eigene Softwareintegration
      - Schnittstellenprototyp frühzeitig durchführen und Aufwand nachführen.
      - Offen
@@ -2431,16 +2703,15 @@ Erfolgsausgabe und der Commit des Schulrepositorys liegen hier nicht vor.
 AP03 ist für den ersten Schaltkreis umgesetzt. AP04 belegt die erfolgreiche
 Firmware-Erweiterung, den verschlüsselten Upload und den wiederholten
 Magnettest in ESPHome sowie den erfolgreichen Funktionstest in Home
-Assistant. AP04 und AP05 sind funktional abgeschlossen. Fünf verschlüsselte OTA-Uploads sind mit vollständigen Übertragungsnachweisen dokumentiert; der neue Firmware-Build von Knoten 02 ist zusätzlich durch Home Assistant nachgewiesen. Der Git-Zwischenstand v0.7 wurde bestätigt. AP05.1: Beide Sensorknoten sind separat funktional getestet und gleichzeitig in Home Assistant integriert. Die GPIO25-Standardisierung hat den Fehler ERR-02 behoben. Der gemeinsame Sensorbetrieb mit zwei Anschlussaufbauten bleibt offen. AP06: Die erweiterte Firmware ist auf beiden Knoten installiert; Home Assistant zeigt sechs Entitäten. Die SHT31-Anschlussplanung steht fest, Montage und Messwerttests folgen. AP07: Das eigene Dashboard v0.4 ist eingerichtet; AP08 folgt mit eigener Software und Benachrichtigungen; AP09 umfasst die endgültige Montage, Monitoring und Gesamttests.
+Assistant. AP04 und AP05 sind funktional abgeschlossen. Fünf verschlüsselte OTA-Uploads sind mit vollständigen Übertragungsnachweisen dokumentiert; der neue Firmware-Build von Knoten 02 ist zusätzlich durch Home Assistant nachgewiesen. Der Git-Zwischenstand v0.7 wurde bestätigt. AP05.1: Beide Sensorknoten sind separat funktional getestet und gleichzeitig in Home Assistant integriert. Die GPIO25-Standardisierung hat den Fehler ERR-02 behoben. Der gemeinsame Sensorbetrieb mit zwei Anschlussaufbauten wurde am 16.12.2026 bestätigt. AP06: Die erweiterte Firmware ist auf beiden Knoten installiert; Home Assistant zeigt sechs Entitäten. Beide SHT31 wurden über steckbare Schraubklemmen angeschlossen und liefern Messwerte. AP07: Das eigene Dashboard v0.4 ist eingerichtet; AP08 folgt mit eigener Software und Benachrichtigungen; AP09 umfasst die endgültige Montage, Monitoring und Gesamttests.
 AP07.1: Das Wohnungsmodell v0.5 wurde in die Hauptumgebung importiert.
 Sechs Sensorzuordnungen und die beiden angezeigten Fensterzustände sind
 nachgewiesen. Der Living-Room-Fensterkontakt steuert gemäss meiner
 Rückmeldung die 3D-Fensterdarstellung erfolgreich. Der YouTube-Nachweis
-ist vorbereitet; Kitchen-Livetest, Kontrolle der gespeicherten
-Zuordnungen und SHT31-Messwerte bleiben offen. Das private Planbackup
+ist eingebunden; Kitchen-Livetest und Kontrolle der gespeicherten Zuordnungen bleiben offen. Das private Planbackup
 in data/ wurde von mir bestätigt. Der Dashboard-Gesamtnachweis und
 die wiederverwendbare YAML-Konfiguration v0.4 sind ergänzt.
-Die elektrischen Detailprüfungen, weitere Sensorik, Automationen,
+Die elektrischen Detailprüfungen, Referenzmessungen, Automationen,
 eigene Softwareintegration und Gesamttests sind weiterhin offen. Eine
 Einführung ist noch nicht freigegeben. TofuBox bleibt ein Folgeprojekt.
 
@@ -2468,7 +2739,7 @@ Quellen und Nachweise
 * `DFRobot – offizielles Pinout DFR0654-F <https://dfimg.dfrobot.com/62b2fb5caa613609f271523c/wiki/e25b0ab211e60424824371baad2c0c81_0x0.png.webp>`_ (abgerufen am 13.12.2026); eigene nummerierte Darstellung auf dieser Grundlage.
 
 * Eigene Fotos des Breadboard-Aufbaus, des Pull-up-Widerstands und des ersten Reedkontakts vom 13.12.2026; eigene PowerShell-Ausgaben zur Validierung, Kompilierung und zum dritten OTA-Upload.
-* Eigenes Testvideo (14 Sekunden, 13.12.2026) mit ESPHome-Zustandswechseln; YouTube-ID wird nach dem Upload ergänzt.
+* Eigenes Testvideo (14 Sekunden, 13.12.2026) mit ESPHome-Zustandswechseln.
 * Eigener Screenshot der Home-Assistant-Geräteseite mit Sensorzustand und Aktivitätsprotokoll vom 13.12.2026; MAC-Adresse und Benutzername anonymisiert.
 
 * Eigene Hardwareaufnahme, PowerShell-Ausgaben zur Validierung, Kompilierung und zum vierten OTA-Upload sowie Screenshots der ESPHome-Laufzeitprotokolle und der Home-Assistant-Geräteseite vom 13.12.2026 (Netzwerkdaten anonymisiert).
@@ -2488,6 +2759,9 @@ Quellen und Nachweise
 * `Dreame Map Exporter <https://github.com/herculesggimenes/dreame-map-exporter>`_ – verwendetes Exportwerkzeug.
 * `Floorplan 3D <https://github.com/Rafail-Mathiou/ha-floorplan-3d>`_ – verwendete Integration v0.13.0 und JSON-Import.
 * Eigene Konsolenausgaben zum Kartenexport, bestätigtes Modell v0.5 und vier eigene Screenshots der Sensorzuordnung vom 16.12.2026, ca. 00:29–00:30 Uhr (MEZ); nur zugeschnittene Einstellungsfelder veröffentlicht.
-* Eigene Rückmeldung zum erfolgreichen 3D-Fensterschliesstest von Smart Window 02 vom 16.12.2026; eigenes YouTube-Video gemeldet, Video-ID und unabhängige Sichtung noch ausstehend.
+* Eigene Rückmeldung zum erfolgreichen 3D-Fensterschliesstest von Smart Window 02 vom 16.12.2026; eigenes YouTube-Video gemeldet, Video-ID z-IsiVhNZ0Q ergänzt; unabhängige Sichtung ausstehend.
 
 * Eigener Gesamtscreenshot des Smart-Window-Dashboards v0.4 vom 16.12.2026, ca. 01:23 Uhr MEZ, und verwendete YAML-Konfiguration; Veröffentlichung des privaten Grundrisses vorab prüfen.
+
+* Eigene Werkstattnotizen vom 16.12.2026, Zusammenarbeit mit Michel Hodel; fünf unterschiedliche neue Fotos/Screenshots und zwei übergebene SVG-Pläne.
+* Technisches Repository smart-window-main, bereitgestellter Stand 17.12.2026: compose.yaml und beide ESPHome-YAML-Dateien.
