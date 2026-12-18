@@ -5,6 +5,7 @@ Eigenes_Projekt
    :maxdepth: 1
    :caption: Main Topics
 
+   Projektplanung
    Initialisierung
    Konzept
    Realisierung
