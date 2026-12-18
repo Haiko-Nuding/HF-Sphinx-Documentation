@@ -1,12 +1,24 @@
 Realisierungsbericht – Smart Window
 ===================================
 
-:Autor: Haiko Nuding
-:Logo-Design: Caroline Hodel
-:Modul: IoT – Semester 04
-:Datum: 18.12.2026
-:Version: 0.15.0
-:Status: Hardware funktional integriert, eigene Anwendung und lokale Warnlogik realisiert; Endmontage und Gesamtabnahme offen.
+.. list-table::
+   :class: meta-header-grid
+   :widths: 65 35
+
+   * - **Autor:** Haiko Nuding
+
+       **Logo-Design:** Caroline Hodel
+
+       **Modul:** IoT – Semester 04
+
+       **Datum:** 18.12.2026
+
+       **Version:** 0.15.0
+
+       **Status:** Hardware funktional integriert, eigene Anwendung und lokale Warnlogik realisiert; Endmontage und Gesamtabnahme offen.
+     - .. image:: ../../../_static/img/sem4/iot/Smart_Window/tofu_smart_window_logo.jpg
+          :alt: Smart Window – Projektlogo
+          :width: 330px
 
 Ich realisiere ein IoT-System zur unabhängigen Überwachung zweier Fenster
 und des Raumklimas. Home Assistant visualisiert die Sensordaten; eine
