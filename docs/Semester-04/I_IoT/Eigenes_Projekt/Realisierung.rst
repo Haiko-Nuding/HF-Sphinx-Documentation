@@ -13,9 +13,9 @@ Realisierungsbericht – Smart Window
 
        **Datum:** 18.12.2026
 
-       **Version:** 0.15.0
+       **Version:** 0.15.1
 
-       **Status:** Hardware funktional integriert, eigene Anwendung und lokale Warnlogik realisiert; Endmontage und Gesamtabnahme offen.
+       **Status:** Abgeschlossen – IoT-Projekt erfolgreich realisiert und präsentiert.
      - .. image:: ../../../_static/img/sem4/iot/Smart_Window/tofu_smart_window_logo.jpg
           :alt: Smart Window – Projektlogo
           :width: 330px
@@ -67,9 +67,9 @@ Realisierungsübersicht
    * - Offen
      - AP09: Montage und Abnahme
      - Gehäuse, Dauerbetrieb, Gesamttests.
-   * - Bis 18.12.2026 (geplant)
-     - AP10: Dokumentation (09A)
-     - Realisierungsbericht in Finalisierung.
+   * - 18.12.2026
+     - AP10: Dokumentation und Präsentation (09A)
+     - Projektpräsentation erfolgreich durchgeführt; Modulprojekt abgeschlossen.
 
 Der Bericht dokumentiert die realisierte Lösung. Frühere Anschlussentwürfe,
 Build-Protokolle und wiederkehrende Befehle sind nicht Teil der aktuellen
@@ -1731,7 +1731,25 @@ Montage, Betrieb und Abschluss (AP09–AP10)
    * - Konfiguration und Abnahme
      - Offene Abklärungen unten abschliessen; T01–T18 vervollständigen und gespeichertes Modell prüfen.
    * - Dokumentation
-     - Finale Hardwaremontage, Gesamttests und Abschlussvideo ergänzen; Abgabestand 18.12.2026 dokumentieren.
+     - Projektpräsentation erfolgreich durchgeführt; weitere technische Nachweise bleiben als mögliche Ergänzungen dokumentiert.
+
+Projektpräsentation (AP10)
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Die Projektpräsentation wurde am 18.12.2026 erfolgreich durchgeführt.
+Sie stellt Smart Window in zehn Folien vor und führt vom alltäglichen
+Fensterproblem über die realisierte Hardware und Softwarearchitektur
+zu den drei Ansichten der App
+(Dashboard, 3D View und Warnlogik). Die Schlussfolie leitet zur
+Live-Demonstration über.
+
+* :download:`PowerPoint-Präsentation – Smart Window (.pptx) <../../../_static/img/sem4/iot/Smart_Window/07_software/smart_window_praesentation.pptx>`
+* :download:`Demovideo als ergänzender Funktionsnachweis (.webm) <../../../_static/img/sem4/iot/Smart_Window/07_software/app_demo_20261218.webm>`
+
+Das Projekt ist im Rahmen des Moduls IoT abgeschlossen. Die Präsentation
+dokumentiert den lokalen Funktionsstand; noch nicht separat nachgewiesene
+technische Abnahmekriterien und die externe Smartphone-Zustellung bleiben
+als offene Nachweise transparent ausgewiesen.
 
 Verbleibende Projektrisiken
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1768,8 +1786,9 @@ Offene Abklärungen vor dem Abschluss
   Warnlogik standardmässig 120 s gemäss Konzept. Live-Frist noch prüfen.
 * **AP07.1 – Digital Twin:** Kitchen-Zustandswechsel in der PWA sichtbar;
   physischer, zeitlich korrelierter Kitchen-3D-Livetest noch offen.
-* **AP08–AP10:** Smartphone-Zustellung und Rückfallkanal nachweisen,
-  Endmontage und Gesamtabnahme durchführen, Dokumentation abschliessen.
+* **AP08–AP09:** Smartphone-Zustellung und Rückfallkanal nachweisen,
+  Endmontage und technische Gesamtabnahme durchführen. AP10 ist mit der
+  erfolgreich durchgeführten Projektpräsentation abgeschlossen.
 
 **Ausblick:** Cloudflare Access und Tunnel (AP08.8.5) sowie Ubuntu-Server-
 Migration sind Erweiterungen des lokalen Betriebs. Der geplante HTTPS-Zugang
@@ -1796,8 +1815,9 @@ Erkenntnisse zu Netzwerkgrenzen und persistenter Konfiguration. Die eigene
 FastAPI/Vue-Anwendung erweitert die Sensorintegration um
 Digital Twin, raumbezogene Warnlogik, Historie und Einstellungen.
 65 erneut bestandene automatisierte Tests und UI-Nachweise bestätigen
-den Softwarestand. Die Gesamtabnahme bleibt bis zur Erfüllung der offenen
-Kriterien ausstehend.
+den Softwarestand. Mit der erfolgreich durchgeführten Projektpräsentation
+ist das Modulprojekt abgeschlossen. Die verbleibenden technischen
+Abnahmekriterien und Erweiterungen sind separat dokumentiert.
 
 Quellen und Nachweise
 ---------------------
@@ -1828,5 +1848,7 @@ Quellen und Nachweise
 
 * Eigene UI-Screenshots und WEBM-Demovideo vom 18.12.2026; 20 benannte
   Originalaufnahmen im neuen Bildordner.
+* Eigene Projektpräsentation vom 18.12.2026 (PowerPoint, zehn Folien)
+  mit Hardware-, Software- und Live-Demo-Übersicht.
 * Erneute Softwaretests auf demselben Repository-Stand: 59 Backend- und
   6 PWA-Tests.
