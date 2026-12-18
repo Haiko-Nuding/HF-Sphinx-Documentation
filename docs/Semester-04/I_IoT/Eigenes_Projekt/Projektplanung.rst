@@ -3,98 +3,65 @@ Projektplanung – Smart Window
 
 :Autor: Haiko Nuding
 :Modul: IoT – Semester 04
-:Auftraggeber: Thomas Staub
-:Lieferobjekt: Projektplanung (09B) / Projektantrag
+:Lieferobjekt: Projektplanung (09B)
+:Geplanter Abgabetermin: 23.10.2026
 
 Projektidee
 -----------
 
-Beim Lüften in meinem Zimmer kommt es vor, dass ich vergesse, die
-Fenster am Abend wieder zu schliessen. Besonders im Winter kann der
-Raum dadurch unnötig auskühlen.
+Ich öffne die Fenster in meinem Zimmer regelmässig zum Lüften.
+Dabei kann es vorkommen, dass ich am Abend vergesse, sie wieder
+zu schliessen. Besonders in der kalten Jahreszeit kann dadurch
+die Raumtemperatur unnötig sinken.
 
-Mit **Smart Window** möchte ich ein IoT-System entwickeln, das zwei
-Fenster und das Raumklima überwacht. Bei offenen Fenstern oder zu
-tiefer Raumtemperatur soll es mich rechtzeitig auf meinem Smartphone
-informieren.
+Mit **Smart Window** möchte ich ein IoT-System entwickeln, das
+den Zustand meiner beiden Fenster und die Raumtemperatur überwacht.
+Bei Bedarf soll ich eine Erinnerung oder Warnung auf meinem
+Smartphone erhalten.
 
-Projektziele und Abgrenzung
----------------------------
+Projektziele
+------------
 
 * Zwei Fenster unabhängig voneinander überwachen.
-* Raumtemperatur und relative Luftfeuchtigkeit messen.
-* Fensterzustände und Messwerte in einem Dashboard anzeigen.
-* Abendliche Erinnerungen sowie normale und kritische
-  Temperaturwarnungen mit einstellbaren Grenzwerten und Wartezeiten
-  ermöglichen.
-* Eine eigene Softwareintegration über eine Schnittstelle entwickeln,
-  um Benachrichtigungen an das Smartphone weiterzuleiten.
+* Die aktuelle Raumtemperatur erfassen und anzeigen.
+* Bei offenen Fenstern am Abend eine Erinnerung erhalten.
+* Bei zu tiefer Raumtemperatur und offenem Fenster gewarnt werden.
+* Die Einstellungen und Sensorwerte übersichtlich darstellen.
 
-Das System dient ausschliesslich der Überwachung und Benachrichtigung.
-Eine automatische Fenster- oder Heizungssteuerung ist nicht vorgesehen.
+Die Fenster und die Heizung sollen nicht automatisch gesteuert
+werden. Das System dient ausschliesslich der Überwachung.
 
 Geplanter Lösungsansatz
 -----------------------
 
-Magnetische Fensterkontakte erfassen die Fensterzustände. Ein
-digitaler Raumklimasensor (SHT31) misst Temperatur und Luftfeuchtigkeit.
-Ein ESP32 liest die Sensoren aus und überträgt die Werte über
-ESPHome und WLAN an Home Assistant.
+Ich möchte die Fenster mit magnetischen Kontakten ausstatten und
+einen Temperatursensor im Raum einsetzen. Ein Mikrocontroller,
+beispielsweise ein ESP32, soll die Sensordaten erfassen und über
+WLAN an meine bestehende Home-Assistant-Installation übertragen.
 
-Home Assistant dient als zentrale IoT-Plattform. Die eigene
-Softwareintegration soll Warnereignisse über eine API verarbeiten.
-Ob die Smartphone-Anbindung über eine Web-App, eine Mobile App oder
-einen Chatbot erfolgt, wird anhand eines Schnittstellenprototyps
-entschieden. Die Home Assistant Companion App ist als Rückfalllösung
-vorgesehen.
+Die genaue Hardware, die Warnbedingungen und die Umsetzung der
+Benachrichtigungen werde ich im weiteren Projektverlauf festlegen.
 
-Grobe Terminplanung
--------------------
+Geplanter Ablauf
+----------------
 
-.. list-table::
-   :header-rows: 1
-   :widths: 25 75
+#. Projektidee ausarbeiten und den Umfang festlegen.
+#. Benötigte Hardware auswählen und den Aufbau planen.
+#. Sensoren beschaffen und einen Prototyp erstellen.
+#. Sensordaten einbinden und die Warnfunktionen entwickeln.
+#. Das System testen, dokumentieren und präsentieren.
 
-   * - Geplanter Termin
-     - Meilenstein
-   * - 23.10.2026
-     - Projektplanung: Projektidee und grober Ablauf
-   * - 13.11.2026
-     - Initialisierung: Ziele, Ressourcen und Risiken
-   * - 04.12.2026
-     - Konzept: Hardware, Architektur und Warnlogik
-   * - 18.12.2026
-     - Realisierung: Aufbau, Softwareintegration, Tests und Dokumentation
-   * - 15.01.2027
-     - Projektpräsentation
-   * - 22.01.2027
-     - Komplexitätsnachweis
+Rahmenbedingungen
+-----------------
 
-Ressourcen und Risiken
-----------------------
-
-Ich setze das Projekt selbstständig um. Home Assistant, Computer,
-Smartphone und WLAN sind bereits vorhanden. Die zusätzliche Hardware
-beschaffe ich selbst.
-
-* **Budget:** Ursprünglich CHF 55.00 geschätzt; in der Konzeptphase
-  mit Ersatzteilen auf CHF 143.40 gemäss Bestellung konkretisiert.
-* **Zeitaufwand:** Ursprünglich 21 Stunden; nach Erweiterung um die
-  eigene Softwareintegration 30 Stunden plus 3 Stunden Reserve.
-* **Risiken:** Lieferverzögerungen, unzuverlässige Sensoranschlüsse,
-  WLAN-Ausfälle und zusätzlicher Entwicklungsaufwand. Die Grundfunktionen
-  haben Vorrang; bei Bedarf wird der Aufbau angepasst.
+Home Assistant, Computer, Smartphone und WLAN sind bereits vorhanden.
+Die zusätzliche Hardware werde ich selbst beschaffen. Das Projekt
+soll im verfügbaren Zeitrahmen des IoT-Moduls umsetzbar bleiben.
 
 Erwartetes Ergebnis
 -------------------
 
-Ein funktionsfähiger IoT-Prototyp soll die Zustände beider Fenster
-anzeigen und bei Bedarf Warnungen auslösen. Das Projekt ermöglicht
-mir, die im IoT-Modul erworbenen Kenntnisse in Sensorik,
-Netzwerkkommunikation, Softwareentwicklung und Systemintegration
-praktisch anzuwenden.
-
-Die weiterführende Planung ist im :doc:`Initialisierungsbericht <Initialisierung>`
-und im :doc:`Konzeptbericht <Konzept>` dokumentiert. Die Termine und
-Aufwände in dieser Übersicht sind ursprüngliche Planwerte aus diesen
-Berichten, keine nachträglichen Realisierungsnachweise.
+Am Ende möchte ich einen funktionsfähigen Prototyp besitzen,
+der mir anzeigt, welche Fenster geöffnet sind, und mich bei
+Bedarf warnt. Gleichzeitig möchte ich praktische Erfahrungen
+mit Sensoren, Mikrocontrollern und vernetzten IoT-Systemen sammeln.
