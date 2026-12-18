@@ -19,6 +19,8 @@ extensions = [
     'sphinxcontrib.spelling',
     'rst2pdf.pdfbuilder',
     'sphinxcontrib.youtube',
+    "sphinxcontrib.jquery",
+    "sphinx_datatables",
 ]
 
 templates_path = ['_templates']

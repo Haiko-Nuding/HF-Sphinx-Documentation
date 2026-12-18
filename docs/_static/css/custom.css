@@ -74,3 +74,112 @@ body.theme-dark .page-toc a:hover {
   }
 }
 
+/* Wrapper von DataTables sauber auf volle Breite bringen */
+.dataTables_wrapper,
+.dt-container {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* Verhindert, dass Wagtail-Theme-Regeln DataTables-Spalten unkontrolliert zusammenschieben */
+table.sphinx-datatable {
+  width: 100% !important;
+  border-collapse: collapse;
+}
+
+table.sphinx-datatable th,
+table.sphinx-datatable td {
+  white-space: normal;
+  word-break: break-word;
+  vertical-align: top;
+}
+
+/* Sanfter Feinschliff für DataTables im Wagtail-Theme */
+table.sphinx-datatable {
+  border-radius: 6px;
+  overflow: hidden;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+table.sphinx-datatable thead th {
+  background-color: #f4f5f7;
+  padding: 10px 12px;
+}
+
+table.sphinx-datatable tbody td {
+  padding: 9px 12px;
+}
+
+.dt-search input,
+.dt-length select {
+  border-radius: 5px;
+  padding: 4px 8px;
+}
+
+/* ============================= */
+/* Kopfbereich: Metadaten links, Logo 330x330 kompakt rechts daneben */
+/* ============================= */
+table.meta-header-grid {
+  width: auto !important;
+  max-width: 960px;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+table.meta-header-grid thead,
+table.meta-header-grid tbody,
+table.meta-header-grid tr,
+table.meta-header-grid th,
+table.meta-header-grid td {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+table.meta-header-grid td:first-child {
+  padding: 0 24px 0 0 !important;
+  vertical-align: middle;
+}
+
+table.meta-header-grid td:last-child {
+  padding: 0 !important;
+  vertical-align: middle;
+  text-align: left !important;
+}
+
+table.meta-header-grid td:last-child img {
+  width: 330px !important;
+  height: 330px !important;
+  max-width: none !important;
+  object-fit: contain;
+}
+
+@media (max-width: 768px) {
+  table.meta-header-grid {
+    max-width: 100%;
+  }
+
+  table.meta-header-grid tbody,
+  table.meta-header-grid tr,
+  table.meta-header-grid td {
+    display: block;
+    width: 100% !important;
+    text-align: left !important;
+    padding: 0 !important;
+  }
+
+  table.meta-header-grid td:last-child {
+    margin-top: 12px;
+  }
+
+  table.meta-header-grid td:last-child img {
+    width: 100% !important;
+    max-width: 330px !important;
+    height: auto !important;
+  }
+}[cite: 1]

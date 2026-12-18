@@ -1,35 +1,24 @@
 Realisierungsbericht – Smart Window
 ===================================
 
-.. list-table::
-   :class: meta-header-grid
-   :widths: 65 35
-
-   * - **Autor:** Haiko Nuding
-
-       **Logo-Design:** Caroline Hodel
-
-       **Modul:** IoT – Semester 04
-
-       **Datum:** 17.12.2026
-
-       **Version:** 0.14.0
-
-       **Status:** Zwei Sensorknoten funktional integriert; Warnlogik, Endmontage und Abnahme offen.
-     - .. image:: ../../../_static/img/sem4/iot/Smart_Window/tofu_smart_window_logo.jpg
-          :alt: Smart Window – Projektlogo
-          :width: 330px
+:Autor: Haiko Nuding
+:Logo-Design: Caroline Hodel
+:Modul: IoT – Semester 04
+:Datum: 18.12.2026
+:Version: 0.15.0
+:Status: Hardware funktional integriert, eigene Anwendung und lokale Warnlogik realisiert; Endmontage und Gesamtabnahme offen.
 
 Ich realisiere ein IoT-System zur unabhängigen Überwachung zweier Fenster
 und des Raumklimas. Home Assistant visualisiert die Sensordaten; eine
-eigene Python-Anwendung soll daraus später Warnungen und Erinnerungen
-ableiten. Massgebend sind die Anforderungen A01–A10 und Testfälle T01–T18
+eigene Python-Anwendung leitet daraus Warnungen und Erinnerungen ab. Massgebend sind die Anforderungen A01–A10 und Testfälle T01–T18
 im :doc:`Konzeptbericht <Konzept>`. Die formelle Konzeptfreigabe ist noch
 nicht nachgewiesen.
 
-**Ergebnis am 17.12.2026:** Beide gelöteten Sensorknoten liefern gleichzeitig
-Fensterzustand, Temperatur und relative Luftfeuchtigkeit an Home Assistant.
-Die Hardware ist funktional, aber noch nicht im endgültigen Gehäuse montiert.
+**Ergebnis am 18.12.2026:** Beide gelöteten Sensorknoten liefern gleichzeitig
+Fensterzustand, Temperatur und Luftfeuchtigkeit an Home Assistant. Die eigene
+Vue-PWA zeigt Live-Daten, Digital Twin und Warnereignisse; FastAPI wertet
+Regeln aus und persistiert Ereignisse in SQLite. Endmontage und externe
+Smartphone-Zustellung sind noch nicht abschliessend nachgewiesen.
 
 .. contents:: Kapitelübersicht
    :depth: 2
@@ -60,9 +49,9 @@ Realisierungsübersicht
    * - 15.–16.12.2026
      - AP07–AP07.2: Visualisierung
      - Digital Twin und Dashboard mit realen Sensorwerten.
-   * - Offen
+   * - 17.–18.12.2026
      - AP08: Eigene Software
-     - Warnregeln, Zustellkanal und Fehlerbehandlung.
+     - FastAPI, Vue, Digital Twin, Warnlogik, PWA, Authentifizierungsarchitektur und lokales Deployment realisiert; Smartphone-Zustellung offen.
    * - Offen
      - AP09: Montage und Abnahme
      - Gehäuse, Dauerbetrieb, Gesamttests.
@@ -311,7 +300,7 @@ verbunden; Home Assistant führt ihre Daten zusammen.
 Der Datenfluss ist für beide Knoten gleich: Reedkontakt und SHT31 liefern
 Signale an den FireBeetle; ESPHome stellt sie über WLAN und die verschlüsselte
 Native API in Home Assistant bereit. Das Dashboard und der Digital Twin
-nutzen diese Entitäten. Die eigene Warnlogik wird in AP08 ergänzt.
+nutzen diese Entitäten. Die eigene Warnlogik ist in AP08 implementiert.
 
 Entwicklungsumgebung und Firmware (AP02, AP06)
 ----------------------------------------------
@@ -345,7 +334,7 @@ Abgabeumfangs.
    * - Floorplan 3D
      - 0.13.0
 
-**Deployment:** Beide Container laufen im separaten Bridge-Netzwerk
+**Ursprüngliches Deployment:** Beide IoT-Container laufen im separaten Bridge-Netzwerk
 ``smart-window-network``. Die Weboberflächen sind an die Loopback-Adresse
 des Windows-PCs gebunden; die Zeitzone ist ``Europe/Zurich``. Die
 Image-Versionen sind in ``.env.example`` festgelegt. Die lokale ``.env``
@@ -733,8 +722,9 @@ Zuordnungen. Die späteren Live-Nachweise zeigen die funktionale Integration.
 Am 16.12.2026 betätigte ich den realen Reedkontakt von WIN2. Gemäss meiner
 Rückmeldung wurde das Schliessen im 3D-Modell sichtbar dargestellt. Das
 Video dokumentiert die Zustandsvisualisierung, keine motorische
-Fenstersteuerung. Eine unabhängige Auswertung des Videos und der
-entsprechende Kitchen-Livetest stehen noch aus.
+Fenstersteuerung. Eine unabhängige Auswertung dieses älteren Videos steht noch aus. Die neue
+PWA-Demonstration vom 18.12.2026 zeigt auch Kitchen-Zustandswechsel; ein
+synchroner physischer Kitchen-3D-Livetest bleibt separat zu protokollieren.
 
 .. youtube:: z-IsiVhNZ0Q
 
@@ -831,11 +821,10 @@ nicht die Messgenauigkeit, Latenz oder Dauerstabilität.
 
 .. important::
 
-   Die Nachtüberwachung zeigt erst geplante Einstellungen. Der Python-
-   Service, die Benachrichtigungen und die Fehlerbehandlung sind noch nicht
-   implementiert. Die angezeigten 10 Minuten für Geräteausfall weichen
-   von den 2 Minuten in Konzepttest T11 ab; dieser Entscheid ist vor der
-   Implementierung zu klären.
+   Diese Darstellung hält den historischen Stand vom 16.12.2026 fest.
+   Die eigene Warnlogik ist inzwischen implementiert; ihr Standard für
+   Geräteausfall beträgt 120 s und entspricht T11. Der HA-Dashboard-Wert
+   von 10 min ist nicht die aktive PWA-Regel.
 
 Wiederherstellung und Ablage (Dashboard v0.4)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -855,10 +844,602 @@ Wiederherstellung und Ablage (Dashboard v0.4)
 
 .. note::
 
-   Beide Dateien fehlen in den bereitgestellten Archiven. Die Ablageorte
-   sind vorgesehen, nicht als vorhandene Dateien bestätigt. Der Screenshot
-   von v0.4 belegt das Layout, ersetzt aber keine exportierte Konfiguration.
-   Die vollständige Wiederherstellung bleibt zu prüfen.
+   Die Dashboard-YAML fehlt weiterhin im bereitgestellten Git-Archiv. Das
+   Logo ist inzwischen in ``frontend/public/branding/tofu_smart_window_logo.jpg``
+   vorhanden (Kopie bei den neuen Nachweisen). Die HA-Laufzeitablage und
+   vollständige Wiederherstellung des Dashboards bleiben zu prüfen.
+
+Eigene Softwareentwicklung (AP08)
+---------------------------------
+
+Am 17. und 18.12.2026 entstand aus der Sensorintegration eine eigene
+Anwendung. Home Assistant bleibt die IoT-Plattform; die selbst entwickelte
+Software übernimmt Auswertung, Verwaltung und Darstellung der Daten.
+Statt eines separaten Chatbots wählte ich eine responsive Web-App mit
+PWA-Funktionen. Dieselbe Oberfläche ist am PC und im mobilen Browser
+verwendbar.
+
+.. list-table:: Entwicklungsschritte
+   :header-rows: 1
+   :widths: 28 72
+
+   * - Arbeitsschritt
+     - Ergebnis
+   * - API und Vue
+     - Health-Endpunkt, sechs Live-Entitäten und mobile Oberfläche.
+   * - AP08.6.2 – Digital Twin
+     - Wiederverwendung des Floorplan-3D-Renderers ausserhalb von Home Assistant.
+   * - AP08.7 – Warnlogik
+     - Einstellungen, Python-Zustandsmaschine, Monitoring, SQLite und Aktionen.
+   * - AP08.8.1–AP08.8.3
+     - PWA, Authentifizierungsarchitektur und lokales Nginx-Deployment.
+   * - Netzwerkfix
+     - Explizites Docker-Subnetz nach Diagnose des Hotspot-Routingkonflikts.
+
+Systemarchitektur und Schnittstellen
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. plantuml::
+   :caption: Aktuelle Systemarchitektur im lokalen Nginx-Betrieb
+
+   @startuml
+   skinparam componentStyle rectangle
+   skinparam shadowing false
+   node "Kitchen\nSmart Window 01" as W1
+   node "Living Room\nSmart Window 02" as W2
+   node "Windows-Laptop / Docker Desktop" {
+     rectangle "Bridge 10.203.47.0/24" {
+       component "ESPHome\n6052" as ESP
+       component "Home Assistant\n8123" as HA
+       component "FastAPI 0.7.0\n8000 (intern)" as API
+       component "Nginx + Vue PWA\n8080 (intern)" as WEB
+       database "SQLite" as DB
+     }
+   }
+   actor Browser as User
+   ESP ..> W1 : Firmware / OTA
+   ESP ..> W2 : Firmware / OTA
+   HA <--> W1 : verschlüsselte ESPHome-API
+   HA <--> W2 : verschlüsselte ESPHome-API
+   API --> HA : REST + WebSocket
+   API --> DB : Zustände / Meldungen
+   User --> WEB : localhost:18080
+   WEB --> API : /api/
+   @enduml
+
+* **Home Assistant:** Liefert sechs Sensorentitäten über die REST-API.
+  Das Backend besitzt einen Long-Lived Access Token in der Laufzeitumgebung;
+  der Browser erhält weder diesen Token noch ESPHome-Secrets.
+* **FastAPI:** Liest Entitäten parallel und vereinheitlicht ihre Zustände.
+  ``on`` / ``off`` werden zu ``open`` / ``closed``; unbekannte Zustände bleiben
+  ``unknown``, nichtnumerische oder nicht endliche Klimawerte werden ``null``.
+  Pro Raum wird die Vollständigkeit der drei Werte ausgewiesen.
+* **Vue / TypeScript:** Ruft die eigene API über relative URLs ab.
+  Hash-Routing erlaubt drei Ansichten innerhalb derselben HTML-Seite.
+* **SQLite:** Persistiert Regeln, Fensterhistorie, Warnungen und Ausnahmen.
+
+.. list-table:: Zentrale REST-Endpunkte (Präfix ``/api/v1``)
+   :header-rows: 1
+   :widths: 14 41 45
+
+   * - Methode
+     - Pfad
+     - Zweck
+   * - GET
+     - ``/health``, ``/auth/me``
+     - Dienststatus, Version und Identität.
+   * - GET
+     - ``/status``
+     - Live-Zustände beider Räume.
+   * - GET
+     - ``/floorplan``
+     - Modell, Revision und Zuordnung.
+   * - GET, PUT
+     - ``/settings``
+     - Regeln lesen und validiert speichern.
+   * - GET
+     - ``/monitoring?include_alerts=true``
+     - Raumzustände und konsistenter Meldungssnapshot.
+   * - GET
+     - ``/alerts``, ``/alerts/active``
+     - Historie und aktive Warnungen.
+   * - POST
+     - ``/alerts/{event_id}/acknowledge``
+     - Warnung bestätigen.
+   * - GET, PUT, DELETE
+     - ``/rooms/{room_id}/override``
+     - Nachtausnahme abfragen, setzen oder beenden.
+   * - GET
+     - ``/rooms/{room_id}/history``
+     - Beobachtete Öffnungsperioden.
+
+Smart Window PWA und Bedienung
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Die Gestaltung orientiert sich am Projektlogo von Caroline Hodel:
+weisser Hintergrund, Orange als Akzent, Mint für aktive Navigation,
+Grün für offene und Rot für geschlossene Fenster. Nunito Sans wird
+über ein lokal eingebundenes Fontsource-Paket bereitgestellt.
+Die Navigation umfasst **Dashboard**, **3D View** und **Warnlogik**.
+
+Die Screenshots vom 18.12.2026 zeigen die responsive Smartphone-Ansicht
+im iPhone-15-Pro-Format. Sie belegen nicht für sich allein die Installation
+auf einem physischen Smartphone oder eine Push-Zustellung.
+
+Das Dashboard zeigt Online-Status, offene Fenster, verfügbare Entitäten,
+Klimawerte, laufende Öffnungsdauer bzw. letzte Öffnungsperiode und den
+Warnungsindikator. Die Anwendung aktualisiert sich bei geöffneter Ansicht
+alle fünf Sekunden. Nicht bekannte Öffnungszeiten werden als unbekannt
+ausgewiesen, nicht aus einer angenommenen Startzeit berechnet.
+
+.. list-table:: Dashboard – Übersicht und Zustandswechsel
+   :widths: 33 34 33
+
+   * - .. figure:: ../../../_static/img/sem4/iot/Smart_Window/07_software/app_01_dashboard_start.png
+          :align: center
+          :width: 85%
+          :alt: Dashboard mit Online-Status und 6/6 Entitäten
+
+          Online, 6/6 Entitäten.
+
+     - .. figure:: ../../../_static/img/sem4/iot/Smart_Window/07_software/app_03_dashboard_beide_offen.png
+          :align: center
+          :width: 85%
+          :alt: Beide Räume offen, Warnungsindikatoren
+
+          Beide Fenster offen.
+
+     - .. figure:: ../../../_static/img/sem4/iot/Smart_Window/07_software/app_04_dashboard_living_room_geschlossen.png
+          :align: center
+          :width: 85%
+          :alt: Living Room geschlossen, letzte Öffnungsdauer
+
+          Living Room geschlossen; letzte Öffnungsdauer.
+
+Im Videonachweis wechseln die Fensterzustände beider Räume; bei rund
+24 Sekunden ist Kitchen geschlossen, bei rund 16 Sekunden Living Room.
+Der Bildschirm zeigt sechs verfügbare Entitäten. Damit ist die
+Zustandsdarstellung der PWA sichtbar belegt; die Zeit vom physischen
+Kontaktwechsel bis zur Anzeige lässt sich aus dem Video nicht sicher messen.
+
+Digital Twin in der eigenen Anwendung
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Die bestehende Floorplan-3D-Integration v0.13.0 bleibt in Home Assistant
+die Quelle der Geometrie. Das Backend authentifiziert sich am HA-WebSocket,
+liest mit ``floorplan_3d/get`` die Modelldaten (Schema 1) und liefert
+Revision, Geometrie und die sechs projektspezifischen Sensorbindungen.
+Das aktuelle Modell v0.5 wurde als Revision 2 mit acht Räumen und neun
+Öffnungen ausgelesen.
+
+Der wiederverwendete Renderer wird über ein lokales Skript bereitgestellt.
+Der TypeScript-Adapter bildet die sechs Live-Entitäten in dessen erwarteten
+Szenenkontext ab, ohne HA-Zugangsdaten oder Steuerungsrechte weiterzugeben.
+Das Modell ist **nur lesbar**; Mehrgeschossmodelle werden im Prototyp
+nicht unterstützt.
+
+.. list-table:: Digital Twin – Navigation und Fensterzustände
+   :widths: 33 34 33
+
+   * - .. figure:: ../../../_static/img/sem4/iot/Smart_Window/07_software/app_06_3d_modell.png
+          :align: center
+          :width: 85%
+          :alt: 3D-Modell mit Klimawerten und Werkzeugleiste
+
+          3D mit Klimawerten.
+
+     - .. figure:: ../../../_static/img/sem4/iot/Smart_Window/07_software/app_07_3d_beide_offen.png
+          :align: center
+          :width: 85%
+          :alt: 3D-Liveansicht, beide Fenster offen
+
+          Beide Fenster offen.
+
+     - .. figure:: ../../../_static/img/sem4/iot/Smart_Window/07_software/app_09_3d_living_room_geschlossen.png
+          :align: center
+          :width: 85%
+          :alt: 3D-Liveansicht, Living Room geschlossen
+
+          Living Room geschlossen.
+
+In den beiden Ansichten sind die Raumtemperaturen und wechselnden
+Fensterzustände sichtbar. Der Warnhinweis bei nicht vollständig bestätigten
+Fensterzuständen verhindert eine verlässliche Interpretation der
+3D-Fensterposition bei fehlenden Daten.
+
+.. list-table:: Digital Twin – 2D-Ansicht und Datenqualität
+   :widths: 33 34 33
+
+   * - .. figure:: ../../../_static/img/sem4/iot/Smart_Window/07_software/app_10_2d_uebersicht.png
+          :align: center
+          :width: 85%
+          :alt: Digital Twin, 2D-Übersicht mit Branding
+
+          2D-Modellübersicht.
+
+     - .. figure:: ../../../_static/img/sem4/iot/Smart_Window/07_software/app_11_2d_kitchen_geschlossen.png
+          :align: center
+          :width: 85%
+          :alt: 2D-Liveansicht, Kitchen geschlossen, Living Room offen
+
+          Kitchen geschlossen.
+
+     - .. figure:: ../../../_static/img/sem4/iot/Smart_Window/07_software/app_19_3d_unbestaetigte_fenster.png
+          :align: center
+          :width: 85%
+          :alt: Warnhinweis bei nicht vollständig bestätigten Fensterzuständen
+
+          Warnhinweis bei unbestätigten Fensterzuständen.
+
+.. note::
+
+   Die Aufnahmen zeigen Kitchen im Digital Twin geschlossen und Living
+   Room offen sowie den umgekehrten Zustand in einer weiteren Ansicht. Ein synchron protokollierter Kitchen-Kontakttest mit
+   nachgewiesener Latenz steht noch aus. Im Git-Archiv sind weder der
+   private Modell-Export noch das lokal bezogene Renderer-JavaScript
+   enthalten; diese müssen zur Wiederherstellung lokal bereitgestellt werden.
+
+Warnlogik, Einstellungen und Ereignisse (AP08.7)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Die Warnlogik läuft unabhängig vom geöffneten Browser im Backend. Der
+Monitoring-Dienst liest die Räume im Fünf-Sekunden-Takt ein; die reine
+Python-Funktion ``evaluate()`` bewertet pro Raum einen Messwertsatz,
+Zeitpunkt, Einstellungen und vorherigen Zustand. Sie enthält weder
+Netzwerkzugriffe noch eine reale Uhr und ist dadurch reproduzierbar testbar.
+
+.. list-table:: Startwerte der implementierten Regeln (konfigurierbar)
+   :header-rows: 1
+   :widths: 40 60
+
+   * - Regel
+     - Standard und Verhalten
+   * - Abendmeldung
+     - 21:00 Uhr (Europe/Zurich), einmal pro Raum und Tag bei offenem Fenster.
+   * - Normale Temperaturwarnung
+     - Unter 22 °C bei offenem Fenster, Wartezeit 300 s.
+   * - Kritische Temperaturwarnung
+     - Unter 19 °C bei offenem Fenster, Wartezeit 60 s; direkte Auslösung oder Eskalation.
+   * - Rücksetzung
+     - Fenster geschlossen oder Temperatur mindestens Normalgrenze + 0,5 °C.
+   * - Geräteausfall
+     - 120 s fehlender Fenster- oder Klimawerte, auch bei aktiver Nachtausnahme.
+   * - Nachtausnahme
+     - Pro Raum bis zur nächsten konfigurierten Endzeit, Standard 07:00 Uhr.
+
+Ein vorübergehender Wegfall der Temperaturbedingung setzt den jeweiligen
+Timer zurück; bei längerer Datenlücke (> 15 s) werden die Timer ebenfalls
+neu beurteilt. Kritische Warnungen ersetzen aktive normale Warnungen.
+Eine Bestätigung markiert ein Ereignis, beendet es aber nicht automatisch.
+Eine Nachtausnahme löst temperatur- und abendbezogene Meldungen auf,
+während die Störungsüberwachung aktiv bleibt. Beim Ende der Ausnahme
+starten die Temperatur-Wartezeiten neu. Beim Schliessen bleibt die
+beobachtete Fensterhistorie erhalten.
+
+.. plantuml::
+   :caption: Temperaturwarnstufen pro Raum (vereinfacht; Ausfall und Abendmeldung separat)
+
+   @startuml
+   [*] --> KeineWarnung
+   KeineWarnung --> Normal : offen, T < Normalgrenze\nNormalzeit abgelaufen
+   KeineWarnung --> Kritisch : offen, T < Kritischgrenze\nKritischzeit abgelaufen
+   Normal --> Kritisch : Kritischzeit abgelaufen\nNormalereignis auflösen
+   Normal --> KeineWarnung : Schliessen / Erholung /\nAusnahme / Regelwechsel
+   Kritisch --> KeineWarnung : Schliessen / Erholung /\nAusnahme / Regelwechsel
+   note right of KeineWarnung
+     Je Raum eigene Timer.
+     Fehlende Temperatur:
+     Timer zurücksetzen,
+     aktive Warnung nicht erfinden
+     oder automatisch quittieren.
+   end note
+   @enduml
+
+.. list-table:: Warnungszyklus – Wartezeit, aktive Meldung und Historie
+   :widths: 33 34 33
+
+   * - .. figure:: ../../../_static/img/sem4/iot/Smart_Window/07_software/app_12_warnlogik_wartezeit.png
+          :align: center
+          :width: 85%
+          :alt: Warnlogik mit laufender Wartezeit
+
+          Wartezeit läuft.
+
+     - .. figure:: ../../../_static/img/sem4/iot/Smart_Window/07_software/app_20_aktive_temperaturwarnungen.webp
+          :align: center
+          :width: 85%
+          :alt: Aktive normale Temperaturwarnungen für beide Räume, 10:50 Uhr
+
+          Zwei aktive Temperaturwarnungen, 10:50 Uhr.
+
+     - .. figure:: ../../../_static/img/sem4/iot/Smart_Window/07_software/app_15_meldungshistorie.png
+          :align: center
+          :width: 85%
+          :alt: Aufgelöste Temperatur- und Ausfallmeldungen
+
+          Historie aufgelöster Warnungen.
+
+**Live-Nachweis am 18.12.2026:** Um 10:50 Uhr erscheinen zwei aktive
+normale Temperaturwarnungen: Kitchen mit 22,89 °C und Living Room mit
+23,16 °C zum Auslösezeitpunkt. Die vorherige Testkonfiguration zeigt einen Normalgrenzwert von 25 °C
+(statt des Standardwerts 22 °C); die angezeigten Temperaturen sind damit
+vereinbar. Die Aufnahmen belegen die Meldung, nicht die exakte verstrichene
+Wartezeit oder den zeitgleichen gespeicherten Grenzwert. Die Meldungen enthalten Raum, Zeitpunkt, Messwert
+und Bestätigungsbutton. Die Historie zeigt zudem aufgelöste Warnungen
+mit Grund «Fenster geschlossen» sowie wieder verfügbare Sensoren nach
+Ausfällen.
+
+.. list-table:: Einstellungen der Warnlogik (Testkonfiguration)
+   :widths: 33 34 33
+
+   * - .. figure:: ../../../_static/img/sem4/iot/Smart_Window/07_software/app_16_einstellungen_erinnerung_normal.png
+          :align: center
+          :width: 85%
+          :alt: Abendzeit und normale Temperaturwarnung
+
+          Abendzeit und Normalgrenze.
+
+     - .. figure:: ../../../_static/img/sem4/iot/Smart_Window/07_software/app_17_einstellungen_kritisch_ausfall.png
+          :align: center
+          :width: 85%
+          :alt: Kritische Temperaturwarnung und Ausfallfrist
+
+          Kritische Grenze und Ausfallfrist.
+
+     - .. figure:: ../../../_static/img/sem4/iot/Smart_Window/07_software/app_18_einstellungen_speichern.png
+          :align: center
+          :width: 85%
+          :alt: Hysterese, Ausnahme-Endzeit und Speichern
+
+          Hysterese, Ausnahme-Endzeit und Speichern.
+
+Gültige Regeln werden ohne Firmware-Update gespeichert; Pydantic prüft
+Wertebereiche, das Verhältnis der Temperaturgrenzen und Verzögerungen.
+Die Screenshots zeigen abweichende Testwerte (z. B. kritische Grenze
+0 °C, Abendzeit 16:00 Uhr und Ausnahme-Endzeit 21:00 Uhr). Diese sind
+nicht mit den Standardwerten gleichzusetzen.
+
+.. list-table:: Überwachung, Nachtausnahmen und Detailansicht
+   :widths: 33 34 33
+
+   * - .. figure:: ../../../_static/img/sem4/iot/Smart_Window/07_software/app_13_nachtausnahmen.png
+          :align: center
+          :width: 85%
+          :alt: Raumbezogene Optionen für Nachtausnahmen (nicht aktiv)
+
+          Nachtausnahmen pro Raum (nicht aktiviert).
+
+     - .. figure:: ../../../_static/img/sem4/iot/Smart_Window/07_software/app_14_ueberwachung_einstellungen.png
+          :align: center
+          :width: 85%
+          :alt: Überwachung und Beginn der Einstellungen
+
+          Überwachung aktiv, Einstellungen.
+
+     - .. figure:: ../../../_static/img/sem4/iot/Smart_Window/07_software/app_02_dashboard_kitchen.png
+          :align: center
+          :width: 85%
+          :alt: Kitchen mit Öffnungsdauer und Messwerten
+
+          Kitchen: aktuelle Öffnungsdauer.
+
+Datenhaltung und konsistente UI
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Die SQLite-Datei liegt unter ``data/backend/smart-window.db`` auf dem
+Host und ist im Backend unter ``/app/data`` eingebunden. Schreibvorgänge
+für alle Räume eines Monitoring-Zyklus werden gemeinsam in einer
+Transaktion durchgeführt; Ereignisse erhalten serverseitig UUIDs.
+
+.. plantuml::
+   :caption: SQLite-Schema, logische Beziehung über room_id (keine Fremdschlüssel)
+
+   @startuml
+   hide circle
+   entity settings {
+     * id : INTEGER
+     --
+     payload : TEXT
+     updated_at : TEXT
+   }
+   entity alert_states {
+     * room_id : TEXT
+     --
+     payload : TEXT
+   }
+   entity alert_events {
+     * id : TEXT
+     --
+     room_id : TEXT
+     kind / severity : TEXT
+     created_at : TEXT
+     acknowledged_at : TEXT
+     resolved_at : TEXT
+     resolution / payload : TEXT
+   }
+   entity window_history {
+     * id : INTEGER
+     --
+     room_id : TEXT
+     opened_at / closed_at : TEXT
+     observed_at : TEXT
+     duration_seconds : REAL
+     timing_uncertain : INTEGER
+   }
+   entity room_overrides {
+     * room_id : TEXT
+     --
+     created_at : TEXT
+     suppressed_until : TEXT
+   }
+   alert_states ||..o{ alert_events : room_id
+   alert_states ||..o{ window_history : room_id
+   alert_states ||..o| room_overrides : room_id
+   @enduml
+
+Bei Neustart oder unklarem Kontaktverlauf wird keine fiktive
+Öffnungsdauer ermittelt; bereits gespeicherte Ereignisse bleiben erhalten.
+Bei einer Änderung relevanter Temperaturregeln werden alte Warnphasen
+mit ``settings_changed`` abgeschlossen.
+
+Während der UI-Tests am 17.12.2026 verschwanden aktualisierte Warnungen
+zunächst aus der aktiven Ansicht. Der API-Verlauf belegte unter anderem
+regelkonforme Auflösungen nach Einstellungsänderung. Der zusammengefasste
+Monitoring-Snapshot enthält heute Raumzustände, aktive Ereignisse und
+Historie in einer Antwort. Der Vue-Client vermeidet parallele Abrufe,
+unterbricht überholte Abfragen bei Aktionen und kennzeichnet einen
+fehlgeschlagenen Abruf statt die Daten stillschweigend zu leeren.
+
+.. plantuml::
+   :caption: Datenfluss und Anzeige einer Warnung
+
+   @startuml
+   participant ESP32
+   participant "Home Assistant" as HA
+   participant "FastAPI / Monitoring" as API
+   database SQLite as DB
+   participant "Vue PWA" as UI
+   ESP32 -> HA : Sensorwerte / Fensterzustand
+   loop Monitoring alle 5 s
+     API -> HA : REST: sechs Entitäten lesen
+     HA --> API : Zustände
+     API -> API : Regeln und bisherige Zustände auswerten
+     API -> DB : Transaktion: Zustand + Ereignisse
+   end
+   UI -> API : GET /monitoring?include_alerts=true
+   API -> DB : konsistente Leseabfrage
+   API --> UI : Snapshot und aktive Meldungen
+   UI -> API : POST acknowledge (bei Benutzeraktion)
+   API -> DB : Bestätigung speichern
+   UI -> API : Snapshot aktualisieren
+   @enduml
+
+PWA und Authentifizierung (AP08.8)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Das Manifest enthält App-Name, Standalone-Darstellung und Icons,
+einschliesslich Maskable Icon. Der Service Worker speichert nur eine
+öffentliche Offline-Seite. API-Aufrufe, private Live-Daten,
+Schreiboperationen sowie Renderer-Ressourcen werden nicht gecacht.
+Bei einem Netzfehler beim Aufruf der Startseite zeigt der Service Worker
+den Offline-Hinweis;
+HTTP-Fehler und Login-Weiterleitungen werden nicht verdeckt.
+
+Die Authentifizierungsarchitektur ist von der Fachlogik getrennt:
+
+* **Lokaler Modus:** Development-Provider ohne echte Anmeldung,
+  ausschliesslich für Loopback-Tests.
+* **Cloudflare-Modus:** Globales API-Gate mit Prüfung des Access-JWT
+  (RS256, Issuer, Audience, Ablaufzeit und Signaturschlüssel); fehlende
+  oder ungültige Identitäten werden abgelehnt. Schreibzugriffe prüfen
+  zusätzlich den erlaubten Origin. Nur der minimale Health-Endpunkt
+  bleibt im Backend absichtlich öffentlich.
+* **Noch nicht live:** Access Application, Tunnel und echte HTTPS-Anmeldung
+  müssen konfiguriert und am Smartphone nachgewiesen werden.
+
+.. plantuml::
+   :caption: Authentifizierungsgrenze im geplanten externen Betrieb (noch nicht live)
+
+   @startuml
+   actor Nutzer
+   participant "Cloudflare Access" as CF
+   participant "Tunnel / Nginx" as N
+   participant "FastAPI Auth-Gate" as A
+   participant "API-Fachlogik" as F
+   Nutzer -> CF : HTTPS / Anmeldung
+   CF -> N : autorisierte Anfrage + Access-JWT
+   N -> A : /api/ + JWT
+   A -> A : Signatur, Issuer, Audience, Ablauf prüfen
+   alt gültige Identität (und bei Schreibzugriff erlaubter Origin)
+     A -> F : Request
+     F --> Nutzer : fachliche Antwort über Proxy
+   else ungültig / nicht verfügbar
+     A --> Nutzer : 401 / 403 / 503 über Proxy
+   end
+   @enduml
+
+.. important::
+
+   **Warnungsanzeige ist nicht gleich Push-Zustellung.** Die Anwendung
+   speichert und zeigt Warnereignisse an; ein Web-Push-Handler und
+   Smartphone-Zustellung bei geschlossener App sind noch nicht
+   implementiert bzw. nicht nachgewiesen. A09/T16 und der Rückfalltest T18
+   werden dadurch nicht pauschal als erfüllt gewertet.
+
+Docker Compose und Betrieb
+~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Das technische Repository trennt Firmware-Quellen, Laufzeitdaten,
+Backend und Frontend. Der lokale Produktionsaufbau verwendet Nginx
+statt des Vite-Entwicklungsservers und schaltet den direkten
+Backend-Port auf dem Host ab. Alle Dienste nutzen das dedizierte
+Bridge-Netzwerk ``smart-window-network`` mit dem Subnetz
+``10.203.47.0/24``.
+
+.. list-table:: Container und Portzuordnung im lokalen Nginx-Betrieb
+   :header-rows: 1
+   :widths: 24 36 40
+
+   * - Service
+     - Erreichbarkeit
+     - Aufgabe / persistente Daten
+   * - homeassistant
+     - ``127.0.0.1:8123 → 8123``
+     - IoT-Plattform; ``./data/homeassistant:/config``.
+   * - esphome
+     - ``127.0.0.1:6052 → 6052``
+     - Firmware und OTA; ``./data/esphome:/config``.
+   * - backend
+     - ``backend:8000`` nur Docker-intern
+     - Uvicorn/FastAPI; ``./data/backend:/app/data``.
+   * - frontend
+     - ``127.0.0.1:18080 → 8080``
+     - Unprivilegierter Nginx, statische Vue-Dateien, Reverse Proxy nach Backend.
+
+.. list-table:: Compose-Konfigurationen
+   :header-rows: 1
+   :widths: 40 60
+
+   * - Datei
+     - Funktion
+   * - ``compose.yaml``
+     - Basisdienste, Bind-Mounts, Netz und Entwicklungsports.
+   * - ``compose.production.yaml``
+     - Produktionsimage, keine veröffentlichten Frontend-/Backend-Ports, Cloudflare-Modus.
+   * - ``compose.production-local.yaml``
+     - Lokaler Nginx-Test mit Development-Provider und Loopback-Port 18080.
+   * - ``compose.auth-dev.yaml`` / ``compose.pwa.yaml``
+     - Separate Entwicklungs-/PWA-Tests; nicht mit dem lokalen Produktionsaufbau mischen.
+
+Nginx bedient die Web-App und leitet ``/api/`` an ``backend:8000`` weiter.
+Unbekannte Pfade, fehlende Ressourcen und öffentliche Swagger-Routen
+liefern im Nginx-Betrieb 404. Der Backend-Health-Check ist über
+``http://localhost:18080/api/v1/health`` erreichbar.
+
+.. code-block:: powershell
+   :caption: Vollständigen lokalen Stack mit Nginx starten (Renderer zuvor lokal bereitstellen)
+
+   docker compose -f compose.yaml -f compose.production.yaml -f compose.production-local.yaml up -d
+
+Für einen frischen Build muss das lokal installierte Floorplan-3D-
+JavaScript mit dem Skript ``scripts/setup-floorplan-renderer.ps1``
+bereitgestellt werden. Das Produktions-Dockerfile verweigert den Build
+ohne diese Datei. Der Git-Export enthält zudem kein separates
+Frontend-Entwicklungs-Dockerfile; das Basis-Compose allein ist deshalb
+mit dem vorliegenden Archiv nicht vollständig reproduzierbar.
+
+Der lokale Stack zeigte am 18.12.2026 alle vier Container als laufend;
+die Healthchecks von Frontend und ESPHome durchliefen die Startphase.
+Die erweiterte Authentifizierung und der externe Tunnel sind keine
+Voraussetzung für einen lokalen Funktionsnachweis. Der Quellcode
+verwendet relative Pfade und Umgebungsvariablen; die spätere Linux-Migration
+erfordert trotzdem eigene Tests, persistente Backups und Netzwerkplanung.
+
+
+.. youtube:: KE75SEQLluo
+
+:download:`Demovideo vom 18.12.2026 <../../../_static/img/sem4/iot/Smart_Window/07_software/app_demo_20261218.webm>`
+(belegt Navigation, Live-Zustände, 3D-Modell und Wartezeiten).
 
 Fehlerdiagnose und technische Erkenntnisse
 ------------------------------------------
@@ -898,6 +1479,12 @@ Symptome von nicht abschliessend nachgewiesenen Ursachen.
    * - AP07 / Layout
      - Sensorkarten überlappten die 3D-Ansicht
      - Drei Spalten und automatische Kartenhöhe; in v0.4 korrigiert.
+   * - AP08 / UI
+     - Aktive Warnung verschwindet nach Aktualisierung
+     - Auflösungsgründe geprüft; konsistenter Snapshot und konkurrierende Abrufe behandelt.
+   * - 18.12.2026 / Docker
+     - ESP32 unter Windows erreichbar, aus HA nicht erreichbar
+     - Überlappendes Subnetz erkannt; explizites IPAM-Subnetz in Git übernommen.
 
 Vereinheitlichung der GPIO-Belegung (ERR-02)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -956,6 +1543,25 @@ Laufzeitdateien gezielt synchronisieren und erst danach neu bauen oder
 flashen. Ein pauschales Löschen der persistenten Verzeichnisse ist keine
 geeignete Fehlerbehebung.
 
+Docker-Subnetzkonflikt am 18.12.2026
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Nach dem Neustart des Stacks waren beide ESP32 aus Windows über TCP-Port
+6053 erreichbar. Derselbe Test aus dem Home-Assistant-Container schlug
+mit »Host is unreachable« fehl. Die Netzwerkinspektion ergab das
+automatisch vergebene Docker-Subnetz 172.20.0.0/16, das den Hotspot-Bereich
+172.20.10.0/28 einschloss.
+
+**Massnahme:** In ``compose.yaml`` wurde per IPAM das Subnetz
+10.203.47.0/24 definiert. Die Änderung ist im Repository enthalten.
+Spätere UI-Aufnahmen zeigen wieder sechs verfügbare Entitäten; ein
+separates TCP-Wiederholungsprotokoll nach dem Fix liegt nicht vor.
+
+.. important::
+
+   Ein erfolgreicher Host-Verbindungstest beweist keine Erreichbarkeit
+   innerhalb eines Containers. Auch dessen Netzwerkroute prüfen.
+
 Testnachweise und Abnahme (AP09)
 --------------------------------
 
@@ -967,11 +1573,41 @@ im gemeinsamen Dashboard bestätigt. Ein separater USB-Versorgungstest
 wurde am 13.12.2026 als erfolgreich gemeldet; Netzteilmodell und
 Dauerbetrieb beider Knoten sind noch nicht belegt.
 
-Die folgenden Testfälle stammen aus dem Konzept. **Teilnachweis** bedeutet,
-dass eine relevante Funktion beobachtet wurde, aber die vollständigen
-Abnahmekriterien noch nicht erfüllt bzw. protokolliert sind. Die übrigen
-Tests sind offen; kein Test wird aufgrund eines Screenshots pauschal als
-bestanden gewertet.
+Die Softwaretests wurden am 18.12.2026 auf dem bereitgestellten
+Quellcode erneut ausgeführt. Sie verwenden Testdaten, simulierte Zeit
+und temporäre Datenbanken; sie ersetzen keine physische Gesamtabnahme.
+
+.. list-table:: Softwaretestnachweise
+   :header-rows: 1
+   :widths: 28 53 19
+
+   * - Testgruppe
+     - Prüfbereich
+     - Ergebnis
+   * - Backend (unittest)
+     - Warnregeln, Persistenz, Aktionen, Settings, Floorplan, Snapshot, Auth.
+     - 59/59 OK
+   * - PWA (Node-Test-Runner)
+     - Manifest, Icons, Cache, Offline-Fallback und HTTP-Fehler.
+     - 6/6 OK
+   * - Nginx-Smoke-Test (17.12.)
+     - HTML, Ressourcen, API und erwartete 404-Antworten laut Konsolenausgabe.
+     - 13/13 OK
+   * - Live-UI (18.12.)
+     - 20 Screenshots und Video, Sensorwerte, Zustände, Warnung und 3D.
+     - Beobachtet
+
+.. code-block:: powershell
+   :caption: Wiederholbare automatisierte Tests bei installiertem Python- und Node-Stack
+
+   cd backend
+   python -m unittest discover -s tests -v
+   cd ../frontend
+   node --test tests/pwa.test.mjs
+
+In der folgenden Matrix bedeutet **Teilnachweis**, dass noch nicht alle
+Abnahmekriterien dokumentiert sind. **Software OK** bezeichnet bestandene
+Softwaretests, nicht die vollständige Abnahme am Montageort.
 
 .. list-table:: Abnahmestand gemäss T01–T18
    :header-rows: 1
@@ -984,7 +1620,7 @@ bestanden gewertet.
      - Status
    * - T01
      - Unabhängige Fensterzustände
-     - Beide Kontakte einzeln getestet; alle Kombinationen, Kippstellung und 5-s-Kriterium am Montageort prüfen.
+     - Beide Kontakte einzeln getestet; PWA zeigt beide Zustandswechsel. Alle Kombinationen, Kippstellung und 5-s-Kriterium am Montageort prüfen.
      - Teilnachweis
    * - T02
      - Stabile Kontakte / Kabellänge
@@ -996,91 +1632,74 @@ bestanden gewertet.
      - Teilnachweis
    * - T04
      - Abendmeldung
-     - Fensterkombinationen und korrekte Bezeichnung der Meldung prüfen.
-     - Offen
+     - Einmalige Tagesmeldung automatisiert geprüft; reale Fensterkombinationen und Zustellung noch prüfen.
+     - Teilnachweis
    * - T05
      - Normale Temperaturwarnung
-     - Warnung erst nach 5 min prüfen.
-     - Offen
+     - Grenzzeit und Duplikatschutz automatisiert geprüft; zwei aktive normale Warnungen am 18.12. sichtbar. Live-Verzögerung separat messen.
+     - Teilnachweis
    * - T06
      - Abbruch der Warnbedingung
-     - Timerabbruch ohne Meldung prüfen.
-     - Offen
+     - Timerabbruch in automatisiertem Test erfolgreich; Live-Szenario noch protokollieren.
+     - Software OK
    * - T07
      - Kritische Warnung
-     - Eskalation nach 1 min prüfen.
-     - Offen
+     - Direkte kritische Stufe und Eskalation automatisiert geprüft; kritische Ereignisse am 17.12. in API-Historie beobachtet. Live-Zeitnachweis fehlt.
+     - Teilnachweis
    * - T08
      - Duplikatschutz
-     - Erholung und erneutes Auslösen prüfen.
-     - Offen
+     - Automatisierte Tests zu Grenzzeit, wiederholten Samples, Hysterese und Eskalation erfolgreich; realen Langzeittest ergänzen.
+     - Software OK
    * - T09
      - Fenster geschlossen
-     - Keine weiteren fensterabhängigen Warnungen prüfen.
-     - Offen
+     - Automatisierte Rücksetzung; PWA-Historie belegt Auflösung durch geschlossenes Fenster und letzte Öffnungsdauer.
+     - Teilnachweis
    * - T10
      - Dashboard-Konfiguration
-     - Gültige und ungültige Grenzwerte ohne Flashen prüfen.
-     - Offen
+     - API-Roundtrip, persistente Regeln und ungültige Grenzwerte/Zeiten automatisiert getestet; Settings-UI sichtbar.
+     - Software OK
    * - T11
      - Geräteausfall / Wiederanbindung
-     - WLAN/API/OTA als Kommunikationsgrundlage vorhanden; Ausfall, Nichtverfügbarkeit, Meldungsfrist und Wiederanbindung testen.
+     - 120 s als Standard; Ausfall-Test auch bei Nachtausnahme bestanden, Historie belegt Wiederverfügbarkeit. Reale Meldungsfrist noch messen.
      - Teilnachweis
    * - T12
      - SHT31-Ausfall
-     - Fehlende Klimawerte bei weiter auswertbarem Fensterzustand gezielt testen.
-     - Offen
+     - Fehlende Werte behandelt; gezielter stromloser SHT31-Ausfall und erneuter Live-Test fehlen.
+     - Teilnachweis
    * - T13
      - HA-Neustart
-     - Zeitbedingungen neu bewerten, keine Duplikate prüfen.
-     - Offen
+     - Monitoring-Neustart, Zeitlücken und Persistenz softwareseitig geprüft; HA-Neustart während Warnereignis noch testen.
+     - Teilnachweis
    * - T14
      - Ersatzcontroller
      - Werkstatt-Komponententausch als Teilnachweis; kein Reservecontroller vorhanden. Vollständige Wiederherstellung mit Warnlogik und eindeutigen Gerätenamen testen.
      - Teilnachweis
    * - T15
      - Eigener Quellcode / API
-     - Beispielereignis und Meldung mit Warnstufe verarbeiten.
-     - Offen
+     - Eigene Python-Auswertung erzeugt Meldungen mit Raum und Warnstufe; API-Historie und UI belegen Verarbeitung.
+     - Software OK
    * - T16
      - Smartphone-Zustellung
-     - Alle drei Meldungstypen am gewählten Kanal nachweisen.
+     - Mobile UI und aktive normale Meldungen sichtbar; alle drei Meldungstypen auf physischem Smartphone nicht nachgewiesen.
      - Offen
    * - T17
      - Fehlerbehandlung
-     - Ungültige Daten, Duplikate, API-Ausfall und begrenzte Wiederholungen prüfen; keine Secrets im Log.
-     - Offen
+     - Tests zu Auth, fehlerhaften Regeln/Daten und Ereigniszuständen; Zustellfehler-/Retry-Test offen.
+     - Teilnachweis
    * - T18
      - Rückfalllösung
-     - Companion App als Ersatzkanal testen.
+     - Companion App als Ersatzkanal geplant; Empfang nach Deaktivierung des eigenen Kanals nicht belegt.
      - Offen
 
 .. important::
 
-   Die funktionale Sensorintegration ist erreicht, die Gesamtabnahme
-   nicht. Insbesondere fehlen elektrische Detailmessungen, Dauerbetrieb,
-   Referenzmessungen, Benachrichtigungen und die Tests am Montageort.
+   Die lokale Anwendung ist weitgehend realisiert, die Gesamtabnahme
+   bleibt offen. Insbesondere fehlen Smartphone-Zustellnachweis (T16),
+   Rückfalltest (T18), elektrische Detailmessungen, Referenzmessungen,
+   Dauerbetrieb und Tests am Montageort.
 
-Offene Realisierung und nächste Schritte (AP08–AP10)
-----------------------------------------------------
-
-Eigene Softwareintegration (AP08)
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-ESPHome bleibt für Datenerfassung und Übertragung zuständig. Die
-Anwendungslogik soll als eigener Python-Dienst unter ``services/``
-entstehen und per Docker betrieben werden. Vorgesehen sind:
-
-* Anbindung an die Home-Assistant-API (REST/WebSocket) mit lokalen Tokens
-  und Ermittlung der tatsächlichen Entity-IDs.
-* Zentral verwaltete Grenzwerte, Zeitbedingungen, individuelle
-  Nachtausnahmen, Eskalation und Schutz vor wiederholten Meldungen.
-* Zustellkanal, interaktive Benachrichtigungen, Rückfalllösung und
-  verständliche Fehleranzeigen.
-
-``Unknown`` und ``Unavailable`` dürfen nicht als Messwerte verarbeitet
-werden. Für Softwaretests sind eindeutig gekennzeichnete Testdaten
-zulässig.
+Projektabschluss und verbleibende Arbeiten (AP09–AP10)
+-------------------------------------------------------
 
 Montage, Betrieb und Abschluss (AP09–AP10)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1096,11 +1715,11 @@ Montage, Betrieb und Abschluss (AP09–AP10)
    * - Elektrische Prüfung
      - Durchgang, Isolation, Polarität, Pull-up-Nennwerte und Netzteil-Typenschilder prüfen; I2C-Scan dokumentieren.
    * - Netzwerk
-     - Netzwerkwechsel vereinfachen, DHCP und Wiederanbindung testen; Smartphone-Zugriff prüfen.
+     - DHCP und Wiederanbindung kontrolliert testen; Smartphone-Zustellung und Rückfallkanal nachweisen.
    * - Konfiguration und Abnahme
      - Offene Abklärungen unten abschliessen; T01–T18 vervollständigen und gespeichertes Modell prüfen.
    * - Dokumentation
-     - Finale Hardwaremontage, Gesamttests und Abschlussvideo ergänzen; Abgabe am 18.12.2026 geplant.
+     - Finale Hardwaremontage, Gesamttests und Abschlussvideo ergänzen; Abgabestand 18.12.2026 dokumentieren.
 
 Verbleibende Projektrisiken
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1124,30 +1743,34 @@ Verbleibende Projektrisiken
    * - Beide FireBeetle im Einsatz; kein Reservecontroller.
      - Ein Defekt unterbricht die Überwachung eines Fensters.
      - Ersatzbeschaffung vorbereiten und Wiederherstellung gemäss T14 prüfen (AP09).
+   * - Smartphone-Zustellung noch nicht nachgewiesen.
+     - Warnungen ausserhalb der geöffneten App werden möglicherweise nicht wahrgenommen.
+     - Zustellkanal und Rückfalllösung einrichten und gemäss T16/T18 testen.
 
 Offene Abklärungen vor dem Abschluss
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 * **T03 – SHT31-Messintervall:** YAML 5 s, Konzept und README 30 s;
   Sollwert abstimmen und tatsächlich geflashten Stand sowie Messintervall prüfen.
-* **T11 – Geräteausfall:** Dashboard 10 min, Konzepttest 2 min;
-  verbindliche Meldungsfrist vor Umsetzung der Warnlogik festlegen.
-* **AP07.1 – Digital Twin:** Kitchen-3D-Livetest separat durchführen;
-  der Living-Room-Test ist bereits durch meine Rückmeldung bestätigt.
-* **AP08–AP10:** Warnlogik und Zustellung implementieren (AP08),
-  Endmontage und Abnahme durchführen (AP09), Dokumentation und Nachweise
-  abschliessen (AP10).
+* **T11 – Geräteausfall:** Alter HA-Dashboard-Entwurf 10 min; eigene
+  Warnlogik standardmässig 120 s gemäss Konzept. Live-Frist noch prüfen.
+* **AP07.1 – Digital Twin:** Kitchen-Zustandswechsel in der PWA sichtbar;
+  physischer, zeitlich korrelierter Kitchen-3D-Livetest noch offen.
+* **AP08–AP10:** Smartphone-Zustellung und Rückfallkanal nachweisen,
+  Endmontage und Gesamtabnahme durchführen, Dokumentation abschliessen.
 
-**Ausblick ausserhalb der bisherigen Abgabeabgrenzung:** Ubuntu-Server-
-Migration und TofuBox-Integration evaluieren. Die vorhandene Eaton 3S Mini
+**Ausblick:** Cloudflare Access und Tunnel (AP08.8.5) sowie Ubuntu-Server-
+Migration sind Erweiterungen des lokalen Betriebs. Der geplante HTTPS-Zugang
+unter smartwindow.tofubox.ch ist noch nicht live. Cloudflare allein
+erzeugt keine Push-Zustellung. TofuBox-Integration evaluieren. Die vorhandene Eaton 3S Mini
 UPS (36 W) ist eine mögliche Versorgungslösung. Ausgangsspannung,
 Leistungsbedarf, Anschlusskompatibilität und ein verfügbares Signal
 für kontrolliertes Herunterfahren müssen vor einer Integration geprüft
 werden. Ein automatischer Shutdown ist noch nicht implementiert oder
 nachgewiesen.
 
-Zwischenfazit
--------------
+Fazit
+-----
 
 Die Realisierung hat den entscheidenden Schritt vom lötfreien Prototyp
 zur wartbaren, gelöteten Hardware erreicht. Beide Sensorknoten besitzen
@@ -1157,10 +1780,12 @@ alle sechs Sensorentitäten.
 
 Besonders wertvoll waren für mich die praktische Fertigung mit Michel
 Hodel, die kontrollierte Fehlersuche durch Komponententausch und die
-Erkenntnisse zu Netzwerkgrenzen und persistenter Konfiguration. Damit
-besteht die technische Grundlage für die eigene Warnlogik und die
-spätere Montage. Die Einführung ist erst nach den verbleibenden Tests
-und der Risikobeurteilung freizugeben.
+Erkenntnisse zu Netzwerkgrenzen und persistenter Konfiguration. Die eigene
+FastAPI/Vue-Anwendung erweitert die Sensorintegration um
+Digital Twin, raumbezogene Warnlogik, Historie und Einstellungen.
+65 erneut bestandene automatisierte Tests und UI-Nachweise bestätigen
+den Softwarestand. Die Gesamtabnahme bleibt bis zur Erfüllung der offenen
+Kriterien ausstehend.
 
 Quellen und Nachweise
 ---------------------
@@ -1173,7 +1798,7 @@ Quellen und Nachweise
   ausgewählte Originalfotos und Screenshots sind eingebunden. Weitere
   historische Nachweise befinden sich in der vorherigen Dokumentationsversion v0.10.0.
 * Technisches Repository ``smart-window-main``, bereitgestellter Stand
-  17.12.2026 (``compose.yaml``, ``.env.example``, beide ESPHome-YAML-Dateien).
+  18.12.2026 (Commit ``70fbac7ba0af0c290677397e19da147101949095``; ``compose.yaml``, ``.env.example``, beide ESPHome-YAML-Dateien).
 * Eigene Werkstattnotizen, Fotos und zwei übergebene SVG-Anschlusspläne
   vom 16.12.2026; Zusammenarbeit mit Michel Hodel.
 * Eigene Planner-Screenshots, Dashboard v0.4 und gemeinsamer
@@ -1188,3 +1813,8 @@ Quellen und Nachweise
   `I2C <https://esphome.io/components/i2c/>`_.
 * `Dreame Map Exporter <https://github.com/herculesggimenes/dreame-map-exporter>`_
   und `Floorplan 3D <https://github.com/Rafail-Mathiou/ha-floorplan-3d>`_.
+
+* Eigene UI-Screenshots und WEBM-Demovideo vom 18.12.2026; 20 benannte
+  Originalaufnahmen im neuen Bildordner.
+* Erneute Softwaretests auf demselben Repository-Stand: 59 Backend- und
+  6 PWA-Tests.
